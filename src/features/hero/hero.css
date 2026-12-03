@@ -269,12 +269,11 @@
 
 /*
  * Each word rises into place in turn. `inline-block` is what makes the transform
- * possible; the trailing space is preserved by the margin so the line still wraps
- * naturally between words.
+ * possible; the markup puts a real text space between words, so the line wraps
+ * naturally and the heading reads as separate words to crawlers and screen readers.
  */
 .hero-word {
   display: inline-block;
-  margin-inline-end: 0.28em;
   opacity: 0;
   animation: hero-word-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--hero-word-delay, 0s)
     forwards;
@@ -794,11 +793,6 @@
 
   .hero-word {
     display: inline;
-    margin-inline-end: 0;
-  }
-
-  .hero-word:not(:last-child)::after {
-    content: " ";
   }
 
   .hero-heading {

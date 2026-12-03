@@ -54,6 +54,21 @@ export function isPrivateSurface(pathname: string): boolean {
 }
 
 /**
+ * The configured Supabase origin when it is not already covered by `*.supabase.co` —
+ * a local stack in development and CI. Production never ships a localhost source.
+ */
+function supabaseConnectSource(): string {
+  const configured = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!configured) return "";
+  try {
+    const { origin, hostname } = new URL(configured);
+    return hostname.endsWith(".supabase.co") ? "" : ` ${origin}`;
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Proxy for security headers and request processing.
  *
  * Applied to all routes. Security headers are set here rather than
@@ -77,7 +92,7 @@ export async function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self' https://*.supabase.co http://127.0.0.1:54321",
+    `connect-src 'self' https://*.supabase.co${supabaseConnectSource()}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "frame-ancestors 'none'",

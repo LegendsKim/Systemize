@@ -88,7 +88,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby={titleId}
+      aria-labelledby={title ? titleId : undefined}
       aria-describedby={descId}
       className={[
         "m-auto w-full max-w-lg rounded-xl border border-border bg-surface-0 p-0 shadow-lg backdrop:bg-black/50",
@@ -104,12 +104,15 @@ export function Dialog({
         >
           <span aria-hidden="true">×</span>
         </button>
-        <h2
-          id={titleId}
-          className="text-lg font-semibold text-text-primary"
-        >
-          {title}
-        </h2>
+        {/* A closed dialog may have no subject yet; never emit an empty heading. */}
+        {title && (
+          <h2
+            id={titleId}
+            className="text-lg font-semibold text-text-primary"
+          >
+            {title}
+          </h2>
+        )}
         {description && (
           <p id={descId} className="mt-1 text-sm text-text-secondary">
             {description}
