@@ -41,6 +41,16 @@
   --project-accent-soft: oklch(0.93 0.025 80);
 }
 
+.project-detail-solq {
+  --project-accent: oklch(0.48 0.105 345);
+  --project-accent-soft: oklch(0.94 0.035 345);
+}
+
+.project-detail-crisis-instinct {
+  --project-accent: oklch(0.55 0.16 28);
+  --project-accent-soft: oklch(0.92 0.035 28);
+}
+
 .projects-inner,
 .project-detail-inner {
   inline-size: 100%;

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Projects", () => {
-  test("lists the three products and opens a detail page", async ({ page }) => {
+  test("lists every portfolio project and opens a detail page", async ({ page }) => {
     await page.goto("/projects");
 
     await expect(
@@ -11,7 +11,7 @@ test.describe("Projects", () => {
     const projectLinks = page
       .getByRole("list", { name: "רשימת פרויקטים" })
       .getByRole("link");
-    await expect(projectLinks).toHaveCount(3);
+    await expect(projectLinks).toHaveCount(5);
 
     await page.getByRole("link", { name: /FinQuest/ }).click();
     await expect(page).toHaveURL("/projects/finquest");
