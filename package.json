@@ -56,7 +56,7 @@
     "@types/web-push": "^3.6.4",
     "@typescript-eslint/eslint-plugin": "^8.65.0",
     "@typescript-eslint/parser": "^8.65.0",
-    "@vercel/config": "^0.5.5",
+    "@vercel/config": "^0.15.2",
     "@vitejs/plugin-react": "^6.0.4",
     "eslint": "^10.8.0",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -69,7 +69,7 @@
   },
   "overrides": {
     "postcss": "8.5.23",
-    "sharp": "0.35.3",
+    "sharp": "0.35.5",
     "path-to-regexp": "6.3.0"
   }
 }
