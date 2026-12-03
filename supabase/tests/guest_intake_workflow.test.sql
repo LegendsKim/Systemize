@@ -53,8 +53,8 @@ SELECT has_function(
 );
 SELECT has_function(
   'public',
-  'book_meeting_slot',
-  ARRAY['uuid', 'uuid', 'uuid'],
+  'book_discovery_meeting',
+  ARRAY['uuid', 'timestamptz', 'uuid'],
   'meeting booking uses one transactional RPC'
 );
 SELECT has_function(
