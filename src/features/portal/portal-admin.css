@@ -37,13 +37,12 @@
     0 0.5rem 1.25rem -0.75rem color-mix(in oklch, var(--color-text-primary) 22%, transparent);
 
   /*
-   * The attention colour is NOT `--color-warning`. That token is oklch(0.6 …), which is
-   * a fine fill and a failing text colour on paper (≈3.3:1). This one is the same hue
-   * seated deep enough to carry 4.5:1 as text, because in a console "needs you" is
-   * almost always words rather than a swatch.
+   * Kept as console-local names, but the values now come from the shared tokens in
+   * globals.css — the client's action badge means the same thing and must not drift to a
+   * second, slightly different orange.
    */
-  --admin-attention: oklch(0.5 0.13 58);
-  --admin-attention-soft: oklch(0.95 0.035 70);
+  --admin-attention: var(--color-attention);
+  --admin-attention-soft: var(--color-attention-soft);
 
   display: grid;
   /*
@@ -106,6 +105,156 @@
   gap: 0.15rem;
   padding: 0.4rem var(--admin-gutter) 0.5rem;
   scrollbar-width: thin;
+}
+
+.admin-mobile-header {
+  position: sticky;
+  z-index: 35;
+  inset-block-start: 0;
+  display: flex;
+  min-block-size: 4.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: var(--admin-gutter);
+  color: var(--color-text-primary);
+  border-block-end: 1px solid var(--admin-line);
+  background: var(--color-surface-0);
+}
+
+.admin-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-mobile-brand .brand-lockup {
+  --lockup-mark: 1.45rem;
+}
+
+.admin-mobile-brand .admin-rail-chip {
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+}
+
+.admin-mobile-account-menu {
+  position: relative;
+}
+
+.admin-mobile-account-menu > summary {
+  display: grid;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  place-items: center;
+  list-style: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.admin-mobile-account-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-mobile-account-menu > summary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.admin-mobile-header .admin-account-avatar {
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+  box-shadow: none;
+}
+
+.admin-mobile-account-popover {
+  position: absolute;
+  inset-block-start: calc(100% + 0.6rem);
+  inset-inline-end: 0;
+  display: grid;
+  inline-size: min(18rem, calc(100vi - 2rem));
+  gap: 0.75rem;
+  padding: 1rem;
+  color: var(--color-text-primary);
+  border: 1px solid var(--admin-line);
+  border-radius: 1rem;
+  background: var(--color-surface-0);
+  box-shadow: 0 1rem 2.5rem color-mix(in oklch, var(--color-text-primary) 22%, transparent);
+}
+
+.admin-mobile-account-link {
+  min-block-size: 2.75rem;
+  padding: 0.7rem 0.85rem;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  border-block: 1px solid var(--admin-line-soft);
+}
+
+.admin-mobile-bottom-nav {
+  position: fixed;
+  z-index: 34;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  /* Five: the four destinations plus the project switcher. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-block-size: calc(4.25rem + env(safe-area-inset-bottom));
+  padding: 0.35rem 0.4rem env(safe-area-inset-bottom);
+  border-block-start: 1px solid var(--admin-line);
+  background: color-mix(in oklch, var(--color-surface-0) 94%, transparent);
+  box-shadow: 0 -0.5rem 1.5rem color-mix(in oklch, var(--color-text-primary) 9%, transparent);
+  backdrop-filter: blur(1rem);
+}
+
+.admin-mobile-bottom-nav a,
+.admin-mobile-nav-projects {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 3.5rem;
+  place-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0.75rem;
+}
+
+.admin-mobile-bottom-nav a[aria-current="page"],
+.admin-mobile-nav-projects[data-current] {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+}
+
+.admin-mobile-bottom-nav a[aria-current="page"]::before,
+.admin-mobile-nav-projects[data-current]::before {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inline-size: 1.5rem;
+  block-size: 0.18rem;
+  content: "";
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+.admin-mobile-bottom-nav svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.admin-mobile-bottom-nav .admin-nav-count {
+  position: absolute;
+  inset-block-start: 0.2rem;
+  inset-inline-end: calc(50% - 1.35rem);
+}
+
+.admin-mobile-overview-hero,
+.admin-mobile-action-groups {
+  display: none;
 }
 
 .admin-nav-desktop {
@@ -1336,43 +1485,25 @@ a.admin-stat:focus-visible {
  * 8. The project workspace
  * ======================================================================== */
 
+/* One row: where you came from, and what stage this is. Nothing else. */
 .admin-workspace-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding-block-end: 1.15rem;
-  border-block-end: 1px solid var(--admin-line);
+  gap: 0.75rem;
+  padding-block: 0.25rem 0.5rem;
 }
 
+/* A quiet chip, not a card: it states one fact and gets out of the way. */
 .admin-workspace-stage {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.7rem 1rem;
-  text-align: end;
-  border: 1px solid var(--admin-line);
-  border-radius: var(--admin-radius-sm);
-  background: var(--color-surface-0);
-}
-
-.admin-workspace-stage span {
-  color: var(--color-text-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.admin-workspace-stage strong {
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.admin-workspace-stage small {
+  padding: 0.3rem 0.7rem;
   color: var(--color-text-secondary);
   font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
 }
 
 /* The stepper. Four states, read left to right in the document's own direction. */
@@ -1643,13 +1774,13 @@ a.admin-stat:focus-visible {
 
 .admin-back-link {
   display: inline-flex;
-  min-block-size: 2.25rem;
+  /* A 44px target: it is the only way out of a project screen on a phone. */
+  min-block-size: 2.75rem;
   align-items: center;
   gap: 0.35rem;
-  margin-block-end: 0.5rem;
-  color: var(--color-text-secondary);
-  font-size: 0.82rem;
-  font-weight: 600;
+  color: var(--color-primary-hover);
+  font-size: 0.9rem;
+  font-weight: 800;
   text-decoration: none;
 }
 
@@ -1893,53 +2024,357 @@ a.admin-stat:focus-visible {
 }
 
 /* Project navigation keeps the large workspace divided into stable, shareable views. */
+/*
+ * The underline row from handoff B2: no tinted container, no filled pill, just a rule
+ * along the bottom and a 2.5px mark under the tab you are on.
+ *
+ * It wraps instead of scrolling. B2 describes a *scrollable* row, but it was drawn for
+ * four tabs and this workspace has seven — on a 390px phone a scroller would park three
+ * of them off-screen, which is the fault an earlier fix in this repo already removed.
+ * Wrapping keeps the handoff's typography and marker while every area stays visible.
+ */
 .admin-project-tabs {
   display: flex;
-  gap: 0.35rem;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
   margin-block: 1.25rem;
-  padding: 0.35rem;
-  overflow-x: auto;
-  border: 1px solid var(--admin-line);
-  border-radius: 1rem;
-  background: color-mix(in oklch, white 92%, var(--color-primary));
+  border-block-end: 1px solid var(--admin-line);
 }
 
 .admin-project-tabs a {
-  flex: 0 0 auto;
-  padding: 0.7rem 1rem;
-  border-radius: 0.75rem;
+  position: relative;
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
   color: var(--admin-muted);
-  font-weight: 750;
+  font-size: 0.845rem;
+  font-weight: 800;
   text-decoration: none;
 }
 
 .admin-project-tabs a[aria-current="page"] {
+  color: var(--color-text-primary);
+}
+
+.admin-project-tabs a[aria-current="page"]::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 0.15625rem;
+  content: "";
+  border-start-start-radius: var(--radius-pill);
+  border-start-end-radius: var(--radius-pill);
   background: var(--color-primary);
-  color: white;
+}
+
+.admin-project-tabs a:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 @media (max-width: 63.999rem) {
+  /* The two-column pill grid is gone; the row above wraps on its own. Only the spacing
+     tightens, so seven areas still fit two lines on a 320px screen. */
   .admin-project-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: visible;
+    gap: 0 1rem;
+    margin-block: 1rem;
   }
 
   .admin-project-tabs a {
-    display: grid;
-    min-inline-size: 0;
-    min-block-size: 3rem;
-    place-items: center;
-    padding-inline: 0.6rem;
-    text-align: center;
+    font-size: 0.8125rem;
   }
 }
 
-@media (min-width: 48rem) and (max-width: 63.999rem) {
-  .admin-project-tabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Claude handoff 1c — exact mobile console composition. These rules intentionally sit
+   after the shared console styles so the phone is a faithful product surface rather
+   than a compressed desktop dashboard. */
+@media (max-width: 47.999rem) {
+  .admin-app {
+    background: oklch(0.97 0.002 240);
+  }
+
+  .admin-mobile-header {
+    min-block-size: 4.25rem;
+    padding-inline: 1.25rem;
+    color: var(--color-text-primary);
+    background: var(--color-surface-0);
+  }
+
+  .admin-mobile-brand .brand-lockup {
+    --lockup-mark: 1.5rem;
+    color: inherit;
+  }
+
+  .admin-mobile-brand .admin-rail-chip {
+    padding: 0.18rem 0.5rem;
+    color: var(--color-text-on-primary);
+    background: var(--color-primary);
+  }
+
+  .admin-mobile-header .admin-account-avatar {
+    inline-size: 2rem;
+    block-size: 2rem;
+    color: var(--color-text-on-primary);
+    background: var(--color-primary);
+  }
+
+  .admin-page:has(.admin-mobile-overview) {
+    padding: 0 1rem calc(6.5rem + env(safe-area-inset-bottom));
+  }
+
+  .admin-page:has(.admin-mobile-overview) > .admin-page-head,
+  .admin-page:has(.admin-mobile-overview) > .admin-system-health,
+  .admin-page:has(.admin-mobile-overview) > .admin-stats,
+  .admin-page:has(.admin-mobile-overview) > .admin-section {
+    display: none;
+  }
+
+  .admin-mobile-overview {
+    display: block;
+  }
+
+  .admin-mobile-overview-hero {
+    display: grid;
+    gap: 0;
+    margin-inline: -1rem;
+    padding: 0.7rem 1.25rem 1rem;
+    color: var(--color-text-primary);
+    border-block-end: 1px solid var(--color-border);
+    background: linear-gradient(160deg, var(--color-primary-soft), var(--color-surface-0) 70%);
+  }
+
+  .admin-page .admin-mobile-overview-hero h1 {
+    max-inline-size: none;
+    margin: 0;
+    color: inherit;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+
+  .admin-mobile-overview-hero > p {
+    max-inline-size: none;
+    margin: 0.38rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .admin-mobile-overview-segments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+    margin-block-start: 1rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 0.875rem;
+    background: var(--color-surface-2);
+  }
+
+  .admin-mobile-overview-segments button {
+    min-block-size: 2.75rem;
+    padding: 0.6rem 0.25rem;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    border: 0;
+    border-radius: 0.6875rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .admin-mobile-overview-segments button[aria-pressed="true"] {
+    color: var(--color-text-primary);
+    font-weight: 800;
+    background: var(--color-surface-0);
+    box-shadow: 0 1px 2px color-mix(in oklch, var(--color-text-primary) 12%, transparent);
+  }
+
+  .admin-mobile-overview-segments button:focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .admin-mobile-overview .admin-mobile-action-section {
+    margin: 0;
+    padding-block: 1rem 0;
+  }
+
+  .admin-mobile-overview .admin-mobile-action-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .admin-mobile-overview .admin-mobile-action-card {
+    display: grid;
+    gap: 0.625rem;
+    padding: 0.875rem;
+    color: var(--color-text-primary);
+    border: 1px solid oklch(0.88 0.004 240);
+    border-radius: 1rem;
+    background: oklch(0.985 0.001 240);
+    box-shadow: none;
+  }
+
+  .admin-mobile-overview .admin-mobile-action-card[data-attention="true"] {
+    border-color: oklch(0.9 0.03 70);
+    border-inline-start: 0.25rem solid oklch(0.5 0.13 58);
+  }
+
+  .admin-mobile-overview .admin-mobile-action-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .admin-mobile-card-avatar {
+    display: grid;
+    flex: none;
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+    place-items: center;
+    color: oklch(0.48 0.096 190);
+    font-size: 0.875rem;
+    font-weight: 800;
+    border-radius: 0.6875rem;
+    background: oklch(0.93 0.03 190);
+  }
+
+  .admin-mobile-action-card[data-attention="true"] .admin-mobile-card-avatar {
+    color: oklch(0.5 0.13 58);
+    background: oklch(0.95 0.035 70);
+  }
+
+  .admin-mobile-card-identity {
+    display: grid;
+    min-inline-size: 0;
+    gap: 0.1rem;
+  }
+
+  .admin-mobile-card-identity strong,
+  .admin-mobile-card-identity small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-mobile-card-identity strong {
+    font-size: 0.90625rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .admin-mobile-card-identity small {
+    color: oklch(0.5 0.006 240);
+    font-size: 0.71875rem;
+  }
+
+  .admin-mobile-owner-chip {
+    flex: none;
+    margin-inline-start: auto;
+    padding: 0.3rem 0.56rem;
+    color: oklch(0.45 0.006 240);
+    font-size: 0.65625rem;
+    font-weight: 700;
+    border-radius: var(--radius-pill);
+    background: oklch(0.945 0.003 240);
+  }
+
+  .admin-mobile-action-card[data-attention="true"] .admin-mobile-owner-chip {
+    color: oklch(0.5 0.13 58);
+    font-weight: 800;
+    background: oklch(0.95 0.035 70);
+  }
+
+  .admin-mobile-overview .admin-mobile-action-title {
+    font-size: 0.90625rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .admin-mobile-overview .admin-mobile-action-detail {
+    margin: 0;
+    color: oklch(0.5 0.006 240);
+    font-size: 0.78125rem;
+    line-height: 1.5;
+  }
+
+  .admin-mobile-card-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .admin-mobile-card-primary,
+  .admin-mobile-card-secondary {
+    display: flex;
+    min-block-size: 2.875rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.875rem;
+    color: inherit;
+    font-size: 0.84375rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 0.8125rem;
+  }
+
+  .admin-mobile-card-primary {
+    flex: 1;
+    color: white;
+    background: oklch(0.55 0.098 190);
+  }
+
+  .admin-mobile-card-secondary {
+    flex: none;
+    border: 1px solid oklch(0.88 0.004 240);
+    background: oklch(0.985 0.001 240);
+  }
+
+  .admin-mobile-card-primary:focus-visible,
+  .admin-mobile-card-secondary:focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .admin-mobile-overview .admin-mobile-action-empty {
+    min-block-size: 10.5rem;
+    align-content: center;
+    border-color: oklch(0.88 0.004 240);
+    background: oklch(0.985 0.001 240);
+  }
+
+  .admin-mobile-bottom-nav {
+    inset-inline: 0.75rem;
+    inset-block-end: calc(0.625rem + env(safe-area-inset-bottom));
+    min-block-size: 4rem;
+    padding: 0.375rem;
+    border: 1px solid oklch(0.88 0.004 240);
+    border-radius: 1.375rem;
+    background: oklch(0.985 0.001 240);
+    box-shadow: 0 0.625rem 1.875rem rgb(0 0 0 / 10%);
+    backdrop-filter: none;
+  }
+
+  .admin-mobile-bottom-nav a {
+    min-block-size: 3.25rem;
+    gap: 0.1875rem;
+    color: oklch(0.5 0.006 240);
+    font-size: 0.6875rem;
+    border-radius: 1rem;
+  }
+
+  .admin-mobile-bottom-nav a[aria-current="page"] {
+    color: white;
+    background: oklch(0.55 0.098 190);
+  }
+
+  .admin-mobile-bottom-nav a[aria-current="page"]::before {
+    display: none;
   }
 }
+
 
 .admin-project-overview {
   display: flex;
@@ -2547,6 +2982,11 @@ a.admin-stat:focus-visible {
  * ======================================================================== */
 
 @media (min-width: 64rem) {
+  .admin-mobile-header,
+  .admin-mobile-bottom-nav {
+    display: none;
+  }
+
   .admin-app {
     grid-template-columns: var(--admin-rail) minmax(0, 1fr);
   }
@@ -2679,6 +3119,221 @@ a.admin-stat:focus-visible {
 }
 
 @media (max-width: 47.999rem) {
+  .admin-page:has(.admin-mobile-overview-hero) {
+    padding-block-start: 0;
+  }
+
+  .admin-mobile-overview-hero {
+    display: grid;
+    gap: 0.45rem;
+    margin-inline: calc(-1 * var(--admin-gutter));
+    padding: 1.2rem var(--admin-gutter) 1.35rem;
+    color: var(--color-text-primary);
+    background:
+      linear-gradient(160deg, var(--color-primary-soft), var(--color-surface-0) 70%);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .admin-mobile-overview-kicker,
+  .admin-mobile-overview-hero > p {
+    margin: 0;
+  }
+
+  .admin-mobile-overview-kicker {
+    color: var(--color-primary-hover);
+    font-size: 0.75rem;
+    font-weight: 750;
+  }
+
+  .admin-page .admin-mobile-overview-hero h1 {
+    max-inline-size: 12ch;
+    color: inherit;
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+    line-height: 1.08;
+  }
+
+  .admin-mobile-overview-hero > p:last-of-type {
+    max-inline-size: 34ch;
+    color: var(--color-text-secondary);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .admin-mobile-overview-segments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-block-start: 0.8rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.85rem;
+    background: var(--color-surface-2);
+  }
+
+  /*
+   * The control is a pair of buttons filtering one list in place, so the selected state
+   * is `aria-pressed`, not `aria-current` — nothing navigates. The styling reads the same
+   * attribute the screen reader announces.
+   */
+  .admin-mobile-overview-segments button {
+    display: flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding-inline: 0.5rem;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 750;
+    border: 0;
+    border-radius: 0.65rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .admin-mobile-overview-segments button[aria-pressed="true"] {
+    color: var(--color-text-primary);
+    background: var(--color-surface-0);
+    box-shadow: 0 1px 2px color-mix(in oklch, var(--color-text-primary) 12%, transparent);
+  }
+
+  .admin-mobile-overview-segments button:focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .admin-page:has(.admin-mobile-overview-hero) > .admin-page-head,
+  .admin-page:has(.admin-mobile-overview-hero) > .admin-system-health,
+  .admin-page:has(.admin-mobile-overview-hero) > .admin-stats,
+  .admin-desktop-projects {
+    display: none;
+  }
+
+  .admin-mobile-action-groups {
+    display: grid;
+    gap: 2rem;
+    margin-block-start: 1.25rem;
+  }
+
+  .admin-mobile-action-section {
+    scroll-margin-block-start: 5rem;
+  }
+
+  .admin-mobile-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 0.75rem;
+  }
+
+  .admin-mobile-section-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .admin-mobile-section-head > span {
+    display: grid;
+    min-inline-size: 1.65rem;
+    block-size: 1.65rem;
+    place-items: center;
+    color: var(--color-primary-hover);
+    font-size: 0.75rem;
+    font-weight: 800;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+  }
+
+  .admin-mobile-action-list {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .admin-mobile-action-card {
+    display: grid;
+    gap: 0.7rem;
+    padding: 1rem;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--admin-line);
+    border-radius: 1rem;
+    background: var(--color-surface-0);
+    box-shadow: var(--admin-shadow-sm);
+  }
+
+  .admin-mobile-action-card[data-attention="true"] {
+    border-inline-start: 0.25rem solid var(--color-primary);
+  }
+
+  .admin-mobile-action-card:focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .admin-mobile-action-meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .admin-mobile-action-meta > span:nth-child(2) {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .admin-mobile-action-meta strong,
+  .admin-mobile-action-meta small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-mobile-action-meta small,
+  .admin-mobile-action-detail {
+    color: var(--color-text-muted);
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+
+  .admin-mobile-action-title {
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+
+  .admin-mobile-action-cta {
+    color: var(--color-primary-hover);
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .admin-mobile-action-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: 1.4rem 1rem;
+    text-align: center;
+    border: 1px dashed var(--admin-line);
+    border-radius: 1rem;
+    background: var(--color-surface-0);
+  }
+
+  .admin-mobile-action-empty > span {
+    display: grid;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    place-items: center;
+    color: var(--color-primary-hover);
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+  }
+
+  .admin-mobile-action-empty p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
   .admin-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2740,4 +3395,1006 @@ a.admin-stat:focus-visible {
 
 .document-version-actions form {
   margin: 0;
+}
+
+@media (max-width: 63.999rem) {
+  .admin-app {
+    display: block;
+  }
+
+  .admin-rail {
+    display: contents;
+  }
+
+  .admin-rail > .admin-rail-brand,
+  .admin-topbar {
+    display: none;
+  }
+
+  .admin-content {
+    padding-block-end: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+.build-update-composer,
+.build-update-locked,
+.build-update-proposals {
+  display: grid;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius);
+  background: var(--color-surface-0);
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.build-update-composer header h2,
+.build-update-composer header p,
+.build-update-composer header,
+.build-update-proposals h3 {
+  margin-block: 0;
+}
+
+.build-update-form,
+.build-update-edit-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Step 1 of the workflow, so it looks like a step rather than a disclosure triangle. */
+.build-update-prompt {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.95rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 1rem;
+  background: var(--color-surface-1);
+}
+
+.build-update-prompt h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.build-update-prompt-lede {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/*
+ * The prompt text itself is never rendered. It is machine input for another tool, not
+ * something to read on a phone — a wall of JSON on screen only buries the one control
+ * that matters.
+ */
+.build-update-prompt-copy {
+  display: inline-flex;
+  min-block-size: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  color: var(--color-text-on-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 800;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--color-primary);
+  cursor: pointer;
+}
+
+.build-update-prompt-copy[data-copied] {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+}
+
+.build-update-prompt-copy:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.build-update-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.build-update-media {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.build-update-media-hint {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.build-update-image-picker {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+}
+
+/*
+ * A dashed tile that reads as "put a picture here". The file input covers it and stays a
+ * real input — opacity, not `display: none` — so it keeps its focus ring and its place in
+ * the tab order instead of being a div pretending to be a control.
+ */
+.build-update-dropzone {
+  position: relative;
+  display: grid;
+  min-block-size: 5.125rem;
+  place-items: center;
+  overflow: hidden;
+  padding: 0.5rem;
+  text-align: center;
+  border: 1.5px dashed color-mix(in oklch, var(--color-primary) 38%, var(--admin-line));
+  border-radius: 0.75rem;
+  background: var(--color-surface-1);
+}
+
+.build-update-dropzone[data-filled] {
+  padding: 0;
+  border-style: solid;
+}
+
+.build-update-dropzone img {
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.build-update-dropzone-hint {
+  color: var(--color-primary-hover);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.build-update-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.build-update-dropzone:focus-within {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.build-update-dropzone-caption {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.build-update-checkbox {
+  display: flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.build-update-checkbox input {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.build-update-private,
+.build-update-preview,
+.build-update-confirm-outcomes {
+  padding: 1rem;
+  border: 1px solid var(--admin-line-soft);
+  border-radius: var(--admin-radius-sm);
+  background: var(--color-surface-1);
+}
+
+.build-update-private summary {
+  min-block-size: 2.75rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.build-update-preview {
+  display: grid;
+  gap: 0.75rem;
+  background: var(--color-surface-0);
+}
+
+.build-update-preview-head,
+.build-update-confirm-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.build-update-preview-head span {
+  padding: 0.2rem 0.6rem;
+  color: var(--admin-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+}
+
+.build-update-preview h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.build-update-preview > p {
+  margin: 0;
+  color: var(--admin-muted);
+  line-height: 1.7;
+}
+
+.build-update-preview-media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.build-update-preview-media > div {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.build-update-preview-media span {
+  display: grid;
+  min-block-size: 5.15rem;
+  place-items: center;
+  padding: 0.5rem;
+  color: var(--admin-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  border-radius: 0.75rem;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-surface-2) 0 0.5rem,
+    var(--admin-line-soft) 0.5rem 1rem
+  );
+}
+
+.build-update-preview-media [data-slot="after"] span {
+  color: var(--color-primary-hover);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-primary-soft) 0 0.5rem,
+    color-mix(in oklch, var(--color-primary) 16%, var(--color-primary-soft)) 0.5rem 1rem
+  );
+}
+
+.build-update-preview-media small {
+  color: var(--admin-muted);
+  font-size: 0.68rem;
+}
+
+.build-update-alternatives {
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+}
+
+.build-update-alternatives summary {
+  min-block-size: 2.75rem;
+  inline-size: fit-content;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.build-update-alternatives-body {
+  display: grid;
+  gap: 0.6rem;
+  padding-block-start: 0.5rem;
+}
+
+.build-update-alternatives-body p {
+  margin: 0;
+}
+
+/* The projection row: current, then what accepting the proposals would produce. */
+.build-update-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.65rem;
+  background: var(--color-surface-2);
+}
+
+.build-update-progress strong {
+  font-family: var(--font-space-grotesk), var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.build-update-progress-note {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.build-update-publish-bar {
+  display: grid;
+  gap: 0.65rem;
+  margin-block-start: 0.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--admin-line);
+}
+
+.build-update-publish-bar p {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+}
+
+.build-update-publish-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+/*
+ * Ink, not turquoise. Publishing is irreversible and client-visible, so it must not read
+ * as the same weight as "save draft" a few centimetres above it.
+ */
+.build-update-publish {
+  display: inline-flex;
+  min-block-size: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  color: var(--color-on-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--color-ink);
+  cursor: pointer;
+}
+
+.build-update-publish:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.build-update-publish:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.build-update-publish-actions .admin-button {
+  min-block-size: 3.25rem;
+}
+
+.build-update-confirm-outcomes {
+  flex: 1 0 100%;
+}
+
+.build-update-proposals ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.build-update-proposals li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem;
+  border-block-end: 1px solid var(--admin-line-soft);
+}
+
+@media (max-width: 40rem) {
+  .build-update-media-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.admin-mobile-overview {
+  display: none;
+}
+
+@media (max-width: 47.999rem) {
+  .admin-mobile-overview {
+    display: block;
+  }
+
+  .admin-mobile-overview-hero {
+    gap: 0;
+    margin-inline: -1rem;
+    padding: 0.7rem 1.25rem 1rem;
+    color: var(--color-text-primary);
+    border-block-end: 1px solid var(--color-border);
+    background: linear-gradient(160deg, var(--color-primary-soft), var(--color-surface-0) 70%);
+  }
+
+  .admin-page .admin-mobile-overview-hero h1 {
+    max-inline-size: none;
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .admin-mobile-overview-hero > p:last-of-type {
+    max-inline-size: none;
+    margin-block-start: 0.38rem;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .admin-mobile-overview-segments {
+    gap: 0.375rem;
+    margin-block-start: 1rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 0.875rem;
+    background: var(--color-surface-2);
+  }
+}
+
+/* --- Delivery plan editor -------------------------------------------------
+ * The plan is the only input to the derived percentage, so the editor shows the
+ * projection next to the accepted number and never lets the two be confused.
+ */
+.delivery-plan-editor {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--admin-line);
+  border-radius: 1.25rem;
+  background: var(--color-surface-0);
+}
+
+.delivery-plan-head {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.delivery-plan-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.delivery-plan-head > p {
+  margin: 0;
+  max-inline-size: 62ch;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.delivery-plan-projection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.85rem;
+  margin-block-start: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.9rem;
+  background: var(--color-surface-2);
+}
+
+.delivery-plan-projection span {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.delivery-plan-projection strong {
+  font-family: var(--font-space-grotesk), var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.delivery-plan-projection strong[data-changed="true"] {
+  color: var(--color-primary-hover);
+}
+
+.delivery-plan-form,
+.delivery-plan-milestones,
+.delivery-plan-tasks {
+  display: grid;
+  gap: 1rem;
+}
+
+.delivery-plan-milestones,
+.delivery-plan-tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delivery-plan-milestone {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--admin-line);
+  border-inline-start: 4px solid var(--color-primary);
+  border-radius: 1rem;
+  background: var(--color-surface-1);
+}
+
+/*
+ * Name, weight and remove on one line — including on the narrowest phone. Each control
+ * used to claim a row of its own, so a single milestone became a column of stacked boxes
+ * taller than the screen before a second one could even be added.
+ */
+.delivery-plan-milestone-head,
+.delivery-plan-tasks > li {
+  display: grid;
+  gap: 0.5rem;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) 4rem auto;
+}
+
+.delivery-plan-tasks > li {
+  padding: 0.7rem;
+  border: 1px solid var(--admin-line-soft);
+  border-radius: 0.75rem;
+  background: var(--color-surface-0);
+}
+
+.delivery-plan-weight {
+  max-inline-size: none;
+}
+
+.delivery-plan-weight input {
+  padding-inline: 0.35rem;
+  text-align: center;
+}
+
+/* Compact enough to ride along at the end of the row rather than wrap beneath it. */
+.delivery-plan-remove {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  padding-inline: 0.7rem;
+  color: var(--admin-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid var(--admin-line);
+  border-radius: 0.6rem;
+  background: var(--color-surface-0);
+  cursor: pointer;
+}
+
+.delivery-plan-remove:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Narrow: the accepted state is a caption under its task, not a fourth column. */
+.delivery-plan-task-state {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .delivery-plan-task-state {
+    grid-column: auto;
+    align-items: center;
+    white-space: nowrap;
+  }
+}
+
+.delivery-plan-task-state span {
+  color: var(--color-text-muted);
+}
+
+/* With room, the fields breathe and the accepted-state column joins the task row. */
+@media (min-width: 40rem) {
+  .delivery-plan-milestone-head {
+    grid-template-columns: minmax(0, 1fr) 6rem auto;
+  }
+
+  .delivery-plan-tasks > li {
+    grid-template-columns: minmax(0, 1fr) 6rem auto auto;
+  }
+}
+
+/* --- Client decision on a published document ------------------------------ */
+.admin-decision-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-decision-list > li {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.9rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 0.85rem;
+  background: var(--color-surface-1);
+}
+
+.admin-decision-list > li[data-decision="changes_requested"] {
+  border-inline-start: 4px solid var(--admin-attention);
+}
+
+.admin-decision-list > li[data-decision="approved"] {
+  border-inline-start: 4px solid var(--color-success);
+}
+
+.admin-decision-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-decision-head time {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.admin-decision-list blockquote {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  /* The client's own words, in their own direction. */
+  unicode-bidi: isolate;
+  white-space: pre-wrap;
+  border-radius: 0.65rem;
+  background: var(--color-surface-0);
+}
+
+/* --- AUTO-FILL block (handoff B3.2) ---------------------------------------
+ * Dashed because it is a drop zone, not a form field: what goes in here is produced
+ * somewhere else and pasted, and nothing about it is typed by hand.
+ */
+.build-update-autofill {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.875rem;
+  border: 1.5px dashed color-mix(in oklch, var(--color-primary) 42%, var(--color-border));
+  border-radius: 1rem;
+  background: var(--color-primary-soft);
+}
+
+.build-update-autofill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.build-update-autofill-label,
+.build-update-autofill-hint {
+  font-family: var(--font-space-grotesk), var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.build-update-autofill-label {
+  color: var(--color-primary-hover);
+}
+
+.build-update-autofill-hint {
+  padding: 0.15rem 0.5rem;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-0);
+}
+
+.build-update-autofill textarea {
+  inline-size: 100%;
+  min-block-size: 6rem;
+  padding: 0.75rem;
+  color: inherit;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  /* Pasted JSON is Latin inside an RTL page; isolate keeps braces where they belong. */
+  unicode-bidi: isolate;
+  border: 1px solid var(--admin-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface-0);
+  resize: vertical;
+}
+
+.build-update-autofill textarea:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.build-update-autofill textarea::placeholder {
+  color: var(--admin-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+}
+
+/* Copy keeps its natural width; build takes the rest, as drawn. */
+.build-update-autofill-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.build-update-autofill-copy,
+.build-update-autofill-submit {
+  display: inline-flex;
+  min-block-size: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.9rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+.build-update-autofill-copy {
+  color: var(--color-primary-hover);
+  border: 1px solid color-mix(in oklch, var(--color-primary) 40%, var(--admin-line));
+  background: var(--color-surface-0);
+}
+
+.build-update-autofill-copy[data-copied] {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+}
+
+.build-update-autofill-submit {
+  color: var(--color-text-on-primary);
+  border: 0;
+  background: var(--color-primary);
+}
+
+.build-update-autofill-submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.build-update-autofill-copy:focus-visible,
+.build-update-autofill-submit:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The switcher is a button, so it needs the resets a link does not. */
+.admin-mobile-nav-projects {
+  font-family: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.admin-mobile-nav-projects:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.admin-mobile-bottom-nav .admin-mobile-nav-projects svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* Each drawer row: open the project, or go straight to its access and invitations. */
+.admin-nav-project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.admin-nav-project-access {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  padding-inline: 0.7rem;
+  color: var(--color-primary-hover);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  border: 1px solid var(--admin-line);
+  border-radius: 0.65rem;
+}
+
+.admin-nav-project-access:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The manual path, offered under the AUTO-FILL block rather than competing with it. */
+.build-update-manual {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px dashed var(--admin-line);
+}
+
+.build-update-manual p {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+/* The project update route becomes the focused mobile workspace from handoff B3.2. */
+@media (max-width: 47.999rem) {
+  .admin-app:has(.build-update-composer) > .admin-mobile-header,
+  .admin-app:has(.build-update-composer) .admin-mobile-bottom-nav {
+    display: none;
+  }
+
+  .admin-app:has(.build-update-composer) .admin-content {
+    padding-block-end: 0;
+  }
+
+  .admin-page:has(.build-update-composer) {
+    padding: 0.75rem 1rem 0;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-workspace-head {
+    padding-block: 0.15rem 0.35rem;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 1.15rem;
+    margin: 0.35rem -1rem 0.9rem;
+    padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs a {
+    flex: none;
+    font-size: 0.84rem;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs a[data-tab="overview"],
+  .admin-page:has(.build-update-composer) .admin-project-tabs a[data-tab="client"],
+  .admin-page:has(.build-update-composer) .admin-project-tabs a[data-tab="discovery"] {
+    display: none;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs a[data-tab="build"] {
+    order: 0;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs a[data-tab="documents"] {
+    order: 1;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs a[data-tab="commercial"] {
+    order: 2;
+  }
+
+  .admin-page:has(.build-update-composer) .admin-project-tabs a[data-tab="activity"] {
+    order: 3;
+  }
+
+  .build-update-composer,
+  .build-update-locked,
+  .build-update-proposals {
+    gap: 0.9rem;
+    margin-block-end: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .build-update-heading {
+    padding-block: 0.15rem 0.1rem;
+  }
+
+  .build-update-heading h2,
+  .build-update-composer > header h2 {
+    max-inline-size: 20rem;
+    margin-block-start: 0.35rem;
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+
+  .build-update-composer > header > p:not(.admin-eyebrow) {
+    display: none;
+  }
+
+  .build-update-form {
+    gap: 0.75rem;
+  }
+
+  .build-update-composer:not([data-state="import"]) .build-update-preview {
+    order: -1;
+  }
+
+  .build-update-autofill {
+    gap: 0.7rem;
+    padding: 0.9rem;
+    border-radius: 1rem;
+  }
+
+  .build-update-autofill textarea {
+    min-block-size: 9.5rem;
+    padding: 0.85rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    text-align: start;
+  }
+
+  .build-update-autofill-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .build-update-autofill-submit {
+    min-block-size: 3.25rem;
+  }
+
+  .build-update-preview {
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 1.1rem;
+  }
+
+  .build-update-preview-empty {
+    min-block-size: 18rem;
+  }
+
+  .build-update-manual {
+    display: none;
+  }
+
+  .build-update-publish-bar {
+    position: sticky;
+    z-index: 30;
+    inset-block-end: 0;
+    margin: 0.15rem -1rem 0;
+    padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--admin-line);
+    background: color-mix(in oklch, var(--color-surface-0) 96%, transparent);
+    box-shadow: 0 -0.65rem 1.5rem color-mix(in oklch, var(--color-text-primary) 8%, transparent);
+    backdrop-filter: blur(0.75rem);
+  }
+
+  .build-update-publish-bar > p {
+    display: none;
+  }
+
+  .build-update-publish-actions,
+  .build-update-publish-actions .admin-button,
+  .build-update-publish {
+    min-block-size: 3.25rem;
+  }
 }

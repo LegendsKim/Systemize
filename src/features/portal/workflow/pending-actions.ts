@@ -21,13 +21,17 @@ export type PortalActionKind =
   | "continue_intake"
   | "revise_intake"
   | "review_intake"
-  | "publish_meeting_slots"
   | "book_meeting"
   | "attend_meeting"
   | "complete_meeting"
   | "prepare_summary"
   | "publish_summary"
   | "review_summary"
+  | "review_system_plan"
+  | "revise_summary"
+  | "revise_system_plan"
+  | "await_summary_revision"
+  | "await_system_plan_revision"
   | "publish_payment_request"
   | "pay_request"
   | "record_payment";
@@ -60,17 +64,45 @@ export interface PortalActionPayment {
   readonly amountAgorot: number;
 }
 
+/*
+ * Kept per kind. A project carries an introductory summary *and* a system plan, and the
+ * two are gated at different points in the engagement — collapsing them into one pair of
+ * ids meant whichever document loaded second silently replaced the other, so a published
+ * system plan could never produce an action.
+ */
+export type DocumentDecision = "approved" | "changes_requested";
+
 export interface PortalActionDocumentState {
   readonly latestDraftVersionId: string | null;
   readonly latestPublishedVersionId: string | null;
+  /**
+   * The client's standing answer to the *published* version, if they have given one.
+   * Bound to that version: publishing a revision clears it, because an approval of the
+   * previous text says nothing about the new one.
+   */
+  readonly decision: DocumentDecision | null;
+  /** True only when immutable signature evidence exists for this published version. */
+  readonly signed: boolean;
 }
+
+export interface PortalActionDocuments {
+  readonly introductorySummary: PortalActionDocumentState;
+  readonly systemPlan: PortalActionDocumentState;
+}
+
+export const emptyDocumentState: PortalActionDocumentState = {
+  latestDraftVersionId: null,
+  latestPublishedVersionId: null,
+  decision: null,
+  signed: false,
+};
 
 export interface PortalActionInput {
   readonly project: PortalActionProject;
   readonly intake: PortalActionIntake | null;
   readonly meetingSlots: readonly PortalActionMeetingSlot[];
   readonly payments: readonly PortalActionPayment[];
-  readonly documents: PortalActionDocumentState;
+  readonly documents: PortalActionDocuments;
   readonly now: Date;
 }
 
@@ -99,7 +131,7 @@ const closedStages: ReadonlySet<ProjectStage> = new Set<ProjectStage>([
 export function derivePortalActions(
   input: PortalActionInput
 ): readonly PortalAction[] {
-  const { project, intake, meetingSlots, payments, documents, now } = input;
+  const { project, intake, meetingSlots, payments, documents } = input;
 
   if (closedStages.has(project.stage)) {
     return [];
@@ -136,9 +168,6 @@ export function derivePortalActions(
   const bookedMeeting = meetingSlots.find((slot) => slot.status === "booked");
   const completedMeeting = meetingSlots.find(
     (slot) => slot.status === "completed"
-  );
-  const openSlots = meetingSlots.filter(
-    (slot) => slot.status === "available" && new Date(slot.startsAt) > now
   );
   const pendingPayment = payments.find(
     (payment) => payment.status === "pending"
@@ -199,31 +228,22 @@ export function derivePortalActions(
 
   const intakeApproved = intake?.status === "approved";
 
-  // 2 — scheduling. Only reachable once the intake is approved.
+  /*
+   * 2 — scheduling. Only reachable once the intake is approved, and from here it is
+   * entirely the client's move: the calendar is always open, so there is no state in
+   * which SYSTEMIZE owes them a list of times.
+   */
   if (intakeApproved && !bookedMeeting && !completedMeeting) {
-    if (openSlots.length > 0) {
-      actions.push(
-        build(
-          "book_meeting",
-          "client",
-          "now",
-          "בחירת מועד לפגישת המיקוד",
-          `${openSlots.length} מועדים פתוחים לבחירה. אפשר לתפוס אחד מהם.`,
-          "בחירת מועד"
-        )
-      );
-    } else {
-      actions.push(
-        build(
-          "publish_meeting_slots",
-          "systemize",
-          "now",
-          "פרסום מועדים לפגישה",
-          "השאלון אושר והלקוח ממתין למועדים שיפתחו לבחירה.",
-          "פתיחת מועדים"
-        )
-      );
-    }
+    actions.push(
+      build(
+        "book_meeting",
+        "client",
+        "now",
+        "בחירת מועד לפגישת המיקוד",
+        "היומן פתוח לשבוע הקרוב. בוחרים מועד והפגישה נסגרת מיד.",
+        "בחירת מועד"
+      )
+    );
   }
 
   if (bookedMeeting) {
@@ -273,20 +293,59 @@ export function derivePortalActions(
       )
     );
   } else if (completedMeeting && !paidPayment) {
-    if (!documents.latestPublishedVersionId) {
+    const summary = documents.introductorySummary;
+    if (!summary.latestPublishedVersionId) {
       actions.push(
         build(
-          documents.latestDraftVersionId ? "publish_summary" : "prepare_summary",
+          summary.latestDraftVersionId ? "publish_summary" : "prepare_summary",
           "systemize",
           "now",
-          documents.latestDraftVersionId
+          summary.latestDraftVersionId
             ? "פרסום סיכום הפגישה"
             : "הכנת סיכום והצעת אפיון",
-          documents.latestDraftVersionId
+          summary.latestDraftVersionId
             ? "הטיוטה שמורה. יש לבדוק ולפרסם אותה לפני שאפשר לפתוח בקשת תשלום."
             : "הפגישה הושלמה. יש להכין ללקוח סיכום מסודר, תכולה ותנאים מסחריים.",
-          documents.latestDraftVersionId ? "בדיקה ופרסום" : "יצירת הסיכום",
+          summary.latestDraftVersionId ? "בדיקה ופרסום" : "יצירת הסיכום",
           { owner: `${ownerHref}#introductory-summary` }
+        )
+      );
+    } else if (summary.decision === "changes_requested") {
+      /*
+       * The client answered, and the answer was "change this". Billing stays shut: asking
+       * someone to pay for a document they have just asked you to correct is the exact
+       * thing the review loop exists to prevent.
+       */
+      actions.push(
+        build(
+          "revise_summary",
+          "systemize",
+          "now",
+          "הלקוח ביקש שינוי בסיכום",
+          "יש לעבור על ההערה, לעדכן את המסמך ולפרסם גרסה חדשה לאישור.",
+          "עדכון ופרסום גרסה חדשה",
+          { owner: `${ownerHref}?tab=documents` }
+        ),
+        build(
+          "await_summary_revision",
+          "client",
+          "waiting",
+          "ההערה שלך התקבלה",
+          "אנחנו מעדכנים את המסמך לפי מה שכתבת ונפרסם גרסה חדשה לאישורך.",
+          "צפייה בגרסה הנוכחית",
+          { client: `/portal/documents/${summary.latestPublishedVersionId}` }
+        )
+      );
+    } else if (summary.decision === "approved") {
+      actions.push(
+        build(
+          "publish_payment_request",
+          "systemize",
+          "now",
+          "פתיחת בקשת תשלום",
+          "הלקוח אישר את הסיכום. כעת אפשר לפתוח את בקשת התשלום לשלב האפיון.",
+          "פתיחת בקשת תשלום",
+          { owner: `${ownerHref}#payment-request` }
         )
       );
     } else {
@@ -296,20 +355,58 @@ export function derivePortalActions(
           "client",
           "now",
           "סיכום הפגישה והצעת האפיון מוכנים",
-          "המסמך פורסם עבורך וכולל את התכולה, התוצרים, לוח הזמנים והתנאים המסחריים.",
-          "צפייה במסמך",
+          "המסמך פורסם עבורך וכולל את התכולה, התוצרים, לוח הזמנים והתנאים המסחריים. אפשר לאשר אותו או לכתוב מה לשנות.",
+          "צפייה ואישור",
           {
-            client: `/portal/documents/${documents.latestPublishedVersionId}`,
+            client: `/portal/documents/${summary.latestPublishedVersionId}`,
           }
-        ),
+        )
+      );
+    }
+  }
+
+  /*
+   * 4 — the system plan, the deliverable of the אפיון stage.
+   *
+   * Every rule above hangs off a gate that closes once the first payment lands, so a plan
+   * published afterwards produced no action at all: the stage card said "ממתין לך" while
+   * the card beneath it said "הכול מתקדם", and the client's only route to a document they
+   * were waiting for was to go looking in the מסמכים tab. A published plan is something
+   * the client has to read, so it says so.
+   */
+  const systemPlan = documents.systemPlan;
+  if (systemPlan.latestPublishedVersionId) {
+    if (systemPlan.decision === "changes_requested") {
+      actions.push(
         build(
-          "publish_payment_request",
+          "revise_system_plan",
           "systemize",
           "now",
-          "פתיחת בקשת תשלום",
-          "הסיכום פורסם ללקוח. כעת אפשר לפתוח את בקשת התשלום לשלב האפיון.",
-          "פתיחת בקשת תשלום",
-          { owner: `${ownerHref}#payment-request` }
+          "הלקוח ביקש שינוי בתוכנית",
+          "יש לעבור על ההערה, לעדכן את תוכנית המערכת ולפרסם גרסה חדשה לאישור.",
+          "עדכון ופרסום גרסה חדשה",
+          { owner: `${ownerHref}?tab=documents` }
+        ),
+        build(
+          "await_system_plan_revision",
+          "client",
+          "waiting",
+          "ההערה שלך על התוכנית התקבלה",
+          "אנחנו מעדכנים את התוכנית לפי מה שכתבת ונפרסם גרסה חדשה לאישורך.",
+          "צפייה בגרסה הנוכחית",
+          { client: `/portal/documents/${systemPlan.latestPublishedVersionId}` }
+        )
+      );
+    } else if (!systemPlan.signed) {
+      actions.push(
+        build(
+          "review_system_plan",
+          "client",
+          "now",
+          systemPlan.decision === "approved" ? "התוכנית ממתינה לחתימה" : "תוכנית המערכת מוכנה לעיון",
+          "יש לקרוא את הגרסה המחייבת, לאשר את ההצהרות ולחתום עליה. רק חתימה שנשמרה על הגרסה הזו משלימה את האישור.",
+          "צפייה וחתימה",
+          { client: `/portal/documents/${systemPlan.latestPublishedVersionId}` }
         )
       );
     }

@@ -468,7 +468,7 @@
   font-weight: 700;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-primary);
+  background: var(--color-primary-hover);
   box-shadow: 0 0.6rem 1.2rem -0.75rem color-mix(in oklch, var(--color-primary) 80%, transparent);
   cursor: pointer;
   transition:

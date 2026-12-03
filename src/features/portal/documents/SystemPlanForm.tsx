@@ -463,6 +463,60 @@ export function SystemPlanForm({
       </fieldset>
 
       <fieldset className="system-plan-repeatable">
+        <legend>אבני תשלום מתוך מחיר המסלול הנבחר</legend>
+        <p className="admin-field-help">הסכומים יחושבו אוטומטית בצד השרת. האחוזים חייבים להסתכם ב־100%.</p>
+        {values.paymentMilestones.map((milestone, index) => (
+          <div className="system-plan-repeatable-card" key={`payment-milestone-${index}`}>
+            <label>
+              שם אבן התשלום
+              <input
+                value={milestone.label}
+                maxLength={120}
+                required
+                onChange={(event) => setValues((current) => ({
+                  ...current,
+                  paymentMilestones: current.paymentMilestones.map((item, itemIndex) =>
+                    itemIndex === index ? { ...item, label: event.target.value } : item
+                  ),
+                }))}
+              />
+            </label>
+            <label>
+              אחוז ממחיר המסלול
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={milestone.percentage}
+                required
+                onChange={(event) => setValues((current) => ({
+                  ...current,
+                  paymentMilestones: current.paymentMilestones.map((item, itemIndex) =>
+                    itemIndex === index ? { ...item, percentage: Number(event.target.value) } : item
+                  ),
+                }))}
+              />
+            </label>
+            {values.paymentMilestones.length > 1 ? (
+              <button type="button" className="admin-button" data-variant="secondary" onClick={() => setValues((current) => ({
+                ...current,
+                paymentMilestones: current.paymentMilestones.filter((_, itemIndex) => itemIndex !== index),
+              }))}>הסרת אבן</button>
+            ) : null}
+          </div>
+        ))}
+        <p className="admin-field-help">
+          סך הכול: {values.paymentMilestones.reduce((sum, milestone) => sum + milestone.percentage, 0)}%
+        </p>
+        {values.paymentMilestones.length < 8 ? (
+          <button type="button" className="admin-button" data-variant="secondary" onClick={() => setValues((current) => ({
+            ...current,
+            paymentMilestones: [...current.paymentMilestones, { label: "", percentage: 1 }],
+          }))}>הוספת אבן תשלום</button>
+        ) : null}
+      </fieldset>
+
+      <fieldset className="system-plan-repeatable">
         <legend>תמחור שינויים עתידיים</legend>
         <div className="system-plan-price-grid">
           {([

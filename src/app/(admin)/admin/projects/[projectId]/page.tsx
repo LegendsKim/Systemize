@@ -22,6 +22,8 @@ import {
 import { createInvitationTokenPair } from "@/features/portal/invitations/tokens";
 import { AdminDocumentPanel } from "@/features/portal/documents/AdminDocumentPanel";
 import { AdminSystemPlanPanel } from "@/features/portal/documents/AdminSystemPlanPanel";
+import { BuildUpdateComposer } from "@/features/portal/updates/BuildUpdateComposer";
+import { DeliveryPlanEditor } from "@/features/portal/updates/DeliveryPlanEditor";
 import { projectStageLabels } from "@/features/portal/project-stage";
 import {
   completeProjectMeeting,
@@ -34,8 +36,8 @@ import {
   intakeStatusLabels,
   parseIntakeAnswers,
 } from "@/features/portal/workflow/intake";
-import { MeetingSlotForm } from "@/features/portal/workflow/MeetingSlotForm";
 import { PaymentRequestForm } from "@/features/portal/workflow/PaymentRequestForm";
+import { PlanInstallmentPaymentForm } from "@/features/portal/workflow/PlanInstallmentPaymentForm";
 import { ProjectHistory } from "@/features/portal/workflow/ProjectHistory";
 import { derivePaymentStep } from "@/features/portal/workflow/stepper";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -45,8 +47,18 @@ import {
   listProjectEvents,
   listProjectInvitations,
 } from "@/server/repositories/workflow.repository";
-import { listProjectDocuments } from "@/server/repositories/document.repository";
+import {
+  getPlanCommercialSelection,
+  listDocumentDecisions,
+  listProjectDocuments,
+} from "@/server/repositories/document.repository";
 import { getProjectInternalNotes } from "@/server/repositories/portal.repository";
+import {
+  getDraftUpdate,
+  getProjectUpdateContext,
+  listDeliveryPlan,
+  listProjectUpdates,
+} from "@/server/repositories/update.repository";
 
 type AdminProjectPageProps = {
   params: Promise<{ projectId: string }>;
@@ -62,7 +74,6 @@ const noticeCopy: Record<string, { text: string; tone?: "attention" }> = {
     text: "לא ניתן היה לשמור את החלטת הבדיקה. לא נשלחה הודעה ללקוח.",
     tone: "attention",
   },
-  "slot-created": { text: "המועד נפתח לבחירה והלקוח קיבל התראה." },
   "meeting-completed": {
     text: "הפגישה סומנה כהושלמה. עכשיו אפשר להכין ולפרסם את הסיכום והצעת האפיון.",
   },
@@ -132,6 +143,54 @@ export default async function AdminProjectPage({
     notFound();
   }
 
+  const [coreWorkspace, buildWorkspace] = await Promise.all([
+    Promise.all([
+      supabase
+        .from("companies")
+        .select("name")
+        .eq("id", project.company_id)
+        .maybeSingle(),
+      supabase.rpc("project_push_readiness", { p_project_id: projectId }),
+      getProjectWorkflow(supabase, projectId),
+      listProjectEvents(supabase, projectId),
+      listProjectInvitations(supabase, projectId),
+      listCompanyPeople(supabase, project.company_id),
+      listProjectDocuments(supabase, [projectId]),
+      getProjectInternalNotes(supabase, projectId),
+      listDocumentDecisions(supabase, [projectId]),
+    ]),
+    Promise.all([
+      listProjectUpdates(supabase, projectId, true),
+      getDraftUpdate(supabase, projectId),
+      getProjectUpdateContext(supabase, projectId),
+      listDeliveryPlan(supabase, projectId),
+    ]).then(
+      ([updates, draft, context, plan]) => ({
+        available: true as const,
+        updates,
+        draft,
+        context,
+        plan,
+      }),
+      (workspaceError: unknown) => {
+        console.error("[admin-project] build update workspace unavailable", {
+          projectId,
+          error:
+            workspaceError instanceof Error
+              ? workspaceError.message
+              : "Unknown build update workspace error",
+        });
+        return {
+          available: false as const,
+          updates: [],
+          draft: null,
+          context: "אין כרגע הקשר קודם זמין",
+          plan: [],
+        };
+      }
+    ),
+  ]);
+
   const [
     { data: company },
     { data: pushReadiness },
@@ -141,20 +200,15 @@ export default async function AdminProjectPage({
     companyPeople,
     documents,
     internalNotes,
-  ] = await Promise.all([
-    supabase
-      .from("companies")
-      .select("name")
-      .eq("id", project.company_id)
-      .maybeSingle(),
-    supabase.rpc("project_push_readiness", { p_project_id: projectId }),
-    getProjectWorkflow(supabase, projectId),
-    listProjectEvents(supabase, projectId),
-    listProjectInvitations(supabase, projectId),
-    listCompanyPeople(supabase, project.company_id),
-    listProjectDocuments(supabase, [projectId]),
-    getProjectInternalNotes(supabase, projectId),
-  ]);
+    documentDecisions,
+  ] = coreWorkspace;
+  const {
+    available: buildWorkspaceAvailable,
+    updates: buildUpdates,
+    draft: buildDraft,
+    context: buildContext,
+    plan: deliveryPlan,
+  } = buildWorkspace;
 
   const invitation = createInvitationTokenPair();
   const now = new Date();
@@ -185,6 +239,9 @@ export default async function AdminProjectPage({
     null;
   const systemPlanDocument =
     documents.find((document) => document.kind === "discovery_plan") ?? null;
+  const commercialSelection = systemPlanDocument?.latestPublished
+    ? await getPlanCommercialSelection(supabase, systemPlanDocument.latestPublished.id)
+    : null;
   const discoveryPaid = workflow.payments.some(
     (payment) => payment.status === "paid"
   );
@@ -299,30 +356,28 @@ export default async function AdminProjectPage({
 
   return (
     <main id="main-content" className="admin-page">
-      <Link href="/admin" className="admin-back-link">
-        <span aria-hidden="true">→</span> חזרה לסקירה
-      </Link>
+      {/*
+        * One row, per handoff B2: where you came from, and what stage this project is in.
+        * It replaced a block carrying the company name, a display-size project title, a
+        * sentence describing the page and a stage card — four restatements of things the
+        * operator already knows, filling the screen above the work every single time.
+        */}
+      <div className="admin-workspace-head">
+        <Link href="/admin" className="admin-back-link">
+          {company?.name ?? "לקוח פוטנציאלי"} <span aria-hidden="true">→</span>
+        </Link>
+        <span className="admin-workspace-stage">
+          שלב: {projectStageLabels[project.stage]}
+        </span>
+      </div>
+      {/* The project name still names the page, for the tab title and assistive tech. */}
+      <h1 className="admin-sr-only">{project.name}</h1>
 
       {notice && (
         <p className="admin-notice" data-tone={notice.tone} role="status">
           {notice.text}
         </p>
       )}
-
-      <div className="admin-workspace-head">
-        <div>
-          <p className="admin-eyebrow">{company?.name ?? "לקוח פוטנציאלי"}</p>
-          <h1>{project.name}</h1>
-          <p>
-            ניהול המסע מהזמנה ראשונית ועד תשלום עבור האפיון, בתמונת מצב אחת.
-          </p>
-        </div>
-        <div className="admin-workspace-stage">
-          <span>שלב נוכחי</span>
-          <strong>{projectStageLabels[project.stage]}</strong>
-          <small>{project.progress_percent}% התקדמות מאושרת</small>
-        </div>
-      </div>
 
       <ProjectWorkspaceTabs projectId={project.id} activeTab={activeTab} />
 
@@ -532,6 +587,17 @@ export default async function AdminProjectPage({
         {activeTab === "discovery" && (
           <>
         {/*
+          * The delivery plan lives with planning, not with reporting. It sat on the build
+          * updates tab because progress derives from it, but that put a long editing form
+          * between the operator and the one thing that screen is for — writing an update.
+          */}
+        <DeliveryPlanEditor
+          projectId={project.id}
+          idempotencyKey={randomUUID()}
+          plan={deliveryPlan}
+          currentProgress={project.progress_percent}
+        />
+        {/*
           The private half of the post-call record. The published summary next to it
           proves the client was heard; this one holds the judgement that would end the
           relationship if it were ever rendered on their screen — so it is owner-only at
@@ -674,7 +740,7 @@ export default async function AdminProjectPage({
           <div className="admin-panel-head">
             <div>
               <h2 id="meeting-title">פגישת היכרות</h2>
-              <p>הלקוח בוחר מועד אחד מתוך אלה שתפתח.</p>
+              <p>הלקוח קובע את המועד בעצמו מתוך הזמינות הקבועה.</p>
             </div>
           </div>
 
@@ -724,31 +790,14 @@ export default async function AdminProjectPage({
           ) : completedMeeting ? (
             <p>הפגישה הושלמה ותועדה. אפשר להמשיך לבקשת התשלום.</p>
           ) : workflow.intake?.status === "approved" ? (
-            <>
-              <p>פתח כמה מועדים אפשריים. הלקוח יוכל לבחור מועד אחד בלבד.</p>
-              <MeetingSlotForm
-                projectId={project.id}
-                idempotencyKey={randomUUID()}
-              />
-              {workflow.meetingSlots.some(
-                (slot) => slot.status === "available"
-              ) && (
-                <ul className="admin-list">
-                  {workflow.meetingSlots
-                    .filter((slot) => slot.status === "available")
-                    .map((slot) => (
-                      <li key={slot.id}>
-                        <div>
-                          <strong>{formatPortalDateTime(slot.starts_at)}</strong>
-                          <span>פתוח לבחירה</span>
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-              )}
-            </>
+            <p>
+              הלקוח קובע בעצמו: ראשון עד חמישי בין 16:00 ל-22:00 בקפיצות של חצי
+              שעה, שישי ושבת בכל שעה, עד שבוע קדימה. מועד שכבר תפוס בכל פרויקט
+              אינו מוצע שוב, וברגע שנבחר מועד נפתחים אוטומטית פגישת Zoom וזימון
+              ביומן.
+            </p>
           ) : (
-            <p>אפשר לפתוח מועדים לאחר אישור מסמך ההיכרות.</p>
+            <p>לוח המועדים נפתח ללקוח לאחר אישור מסמך ההיכרות.</p>
           )}
         </section>
 
@@ -757,6 +806,37 @@ export default async function AdminProjectPage({
 
         {activeTab === "documents" && (
           <>
+        {/*
+          * The client's answer sits above the editors, because it is the reason to open
+          * this tab at all. A change request that only lived in a notification would be
+          * read once and then be gone by the time the revision is actually written.
+          */}
+        {documentDecisions.length > 0 ? (
+          <section className="admin-panel" aria-labelledby="document-decisions-title">
+            <div className="admin-panel-head">
+              <div>
+                <h2 id="document-decisions-title">תשובת הלקוח</h2>
+                <p>ההחלטה מתייחסת לגרסה מסוימת. פרסום גרסה חדשה מבטל אותה ושואל מחדש.</p>
+              </div>
+            </div>
+            <ul className="admin-decision-list">
+              {documentDecisions.map((entry) => (
+                <li key={entry.versionId} data-decision={entry.decision}>
+                  <div className="admin-decision-head">
+                    <span className="admin-chip" data-tone={entry.decision === "approved" ? "positive" : "attention"}>
+                      {entry.decision === "approved" ? "אושר" : "התבקש שינוי"}
+                    </span>
+                    <time dateTime={entry.decidedAt}>
+                      {formatPortalDateTime(entry.decidedAt)}
+                    </time>
+                  </div>
+                  {entry.note ? <blockquote>{entry.note}</blockquote> : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <AdminDocumentPanel
           projectId={project.id}
           companyName={company?.name ?? "הלקוח"}
@@ -776,6 +856,52 @@ export default async function AdminProjectPage({
           </>
         )}
 
+        {activeTab === "build" && (
+          <>
+            {!buildWorkspaceAvailable ? (
+              <section className="admin-panel admin-panel-warning" role="status">
+                <div className="admin-panel-head">
+                  <div>
+                    <h2>עדכוני הבנייה אינם זמינים כרגע</h2>
+                    <p>שאר סביבת הניהול ממשיכה לפעול. אפשר לרענן בעוד רגע כדי לנסות לטעון את העדכונים מחדש.</p>
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <>
+            <BuildUpdateComposer
+              key={buildDraft?.id ?? "new-build-update"}
+              projectId={project.id}
+              projectName={project.name}
+              currentProgress={project.progress_percent}
+              updateId={randomUUID()}
+              importId={randomUUID()}
+              importIdempotencyKey={randomUUID()}
+              saveIdempotencyKey={randomUUID()}
+              publishIdempotencyKey={randomUUID()}
+              acceptIdempotencyKey={randomUUID()}
+              createIdempotencyKey={randomUUID()}
+              draft={buildDraft}
+              context={buildContext}
+              deliveryPlan={deliveryPlan}
+            />
+            {buildUpdates.filter((update) => update.status === "published").length > 0 ? (
+              <section className="admin-panel" aria-labelledby="published-updates-title">
+                <div className="admin-panel-head">
+                  <div><h2 id="published-updates-title">עדכונים שפורסמו</h2><p>היסטוריה בלתי ניתנת לעריכה של מה שהלקוח כבר ראה.</p></div>
+                </div>
+                <ol className="admin-list">
+                  {buildUpdates.filter((update) => update.status === "published").map((update) => (
+                    <li key={update.id}><div><strong>{update.content.title}</strong><span>עדכון {update.sequence}</span></div><span className="admin-chip" data-tone="positive">פורסם</span></li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+              </>
+            )}
+          </>
+        )}
+
         {activeTab === "commercial" && (
         <section
           id="payment-request"
@@ -789,7 +915,13 @@ export default async function AdminProjectPage({
             </div>
           </div>
 
-          {completedMeeting && introductoryDocument?.latestPublished ? (
+          {commercialSelection ? (
+            <PlanInstallmentPaymentForm
+              projectId={project.id}
+              selection={commercialSelection}
+              idempotencyKey={randomUUID()}
+            />
+          ) : completedMeeting && introductoryDocument?.latestPublished ? (
             <PaymentRequestForm
               projectId={project.id}
               idempotencyKey={randomUUID()}

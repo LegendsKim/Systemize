@@ -25,7 +25,6 @@ const categoryLabels: Record<(typeof mutableNotificationCategories)[number], str
   client_intake_submitted: "שאלון חדש נשלח",
   client_intake_approved: "שאלון אושר",
   client_intake_changes_requested: "נדרשו שינויים בשאלון",
-  meeting_slots_opened: "נפתחו מועדים לפגישה",
   meeting_booked: "נקבעה פגישה",
   document_published: "פורסם מסמך חדש",
 };

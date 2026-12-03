@@ -13,13 +13,18 @@ import {
   intakeReplyMaximumLength,
   intakeReviewSchema,
   meetingBookingSchema,
-  meetingSlotSchema,
+  meetingCompletionSchema,
   parseIntakeForm,
   paymentReceivedSchema,
   paymentRequestSchema,
   projectWorkflowIdSchema,
 } from "./schemas";
 import { parseIntakeAnswers } from "./intake";
+import {
+  resolveLocalBooking,
+  validateBookingRequest,
+} from "./meeting-availability";
+import { listMeetingBusyWindows } from "@/server/repositories/workflow.repository";
 import type {
   IntakeActionState,
   WorkflowActionState,
@@ -180,80 +185,81 @@ export async function reviewClientIntake(formData: FormData): Promise<void> {
   revalidatePath(`/admin/projects/${parsed.data.projectId}`);
   revalidatePath(`/portal/projects/${parsed.data.projectId}`);
   redirect(
-    `/admin/projects/${parsed.data.projectId}?notice=${
+    `/admin/projects/${parsed.data.projectId}?tab=discovery&notice=${
       error ? "review-failed" : "review-saved"
     }`
   );
 }
 
-export async function createMeetingSlot(
-  _state: WorkflowActionState,
-  formData: FormData
-): Promise<WorkflowActionState> {
-  await requireSystemizeOwner();
-  const parsed = meetingSlotSchema.safeParse({
-    projectId: formData.get("projectId"),
-    startsAt: formData.get("startsAt"),
-    endsAt: formData.get("endsAt"),
-    idempotencyKey: formData.get("idempotencyKey"),
-  });
-  if (!parsed.success) {
-    return errorState(
-      parsed.error.issues[0]?.message ?? "פרטי המועד אינם תקינים."
-    );
-  }
-
-  const supabase = await createServerSupabaseClient();
-  const { error } = await supabase.rpc("create_meeting_slot", {
-    p_project_id: parsed.data.projectId,
-    p_starts_at: parsed.data.startsAt,
-    p_ends_at: parsed.data.endsAt,
-    p_idempotency_key: parsed.data.idempotencyKey,
-  });
-  if (error) {
-    return errorState("לא הצלחנו לפתוח את המועד. ודאו שהשאלון כבר אושר.");
-  }
-
-  schedulePushOutboxDrain();
-  revalidatePath(`/admin/projects/${parsed.data.projectId}`);
-  revalidatePath(`/portal/projects/${parsed.data.projectId}`);
-  redirect(`/admin/projects/${parsed.data.projectId}?notice=slot-created`);
-}
-
-export async function bookMeetingSlot(formData: FormData): Promise<void> {
+/**
+ * Booking, refused in Hebrew before it is refused in SQL.
+ *
+ * The rules are checked twice on purpose. `book_discovery_meeting` is the authority and
+ * would reject anything invalid on its own, but its errors are error codes; running the
+ * same rules here first is what turns "23505" into "המועד הזה נתפס בינתיים" without
+ * teaching the screen to trust the browser.
+ */
+export async function bookDiscoveryMeeting(formData: FormData): Promise<void> {
   await requirePortalIdentity();
   const parsed = meetingBookingSchema.safeParse({
+    mode: formData.get("mode"),
     projectId: formData.get("projectId"),
-    slotId: formData.get("slotId"),
+    startsAt: formData.get("startsAt") ?? undefined,
+    localDate: formData.get("localDate") ?? undefined,
+    localTime: formData.get("localTime") ?? undefined,
     idempotencyKey: formData.get("idempotencyKey"),
   });
   if (!parsed.success) {
     redirect("/portal?notice=invalid-meeting");
   }
 
+  const { projectId, idempotencyKey } = parsed.data;
+  const projectHref = `/portal/projects/${projectId}`;
   const supabase = await createServerSupabaseClient();
-  const { error } = await supabase.rpc("book_meeting_slot", {
-    p_project_id: parsed.data.projectId,
-    p_slot_id: parsed.data.slotId,
-    p_idempotency_key: parsed.data.idempotencyKey,
+  const busy = await listMeetingBusyWindows(supabase, projectId);
+  const now = new Date();
+  const resolution =
+    parsed.data.mode === "slot"
+      ? validateBookingRequest(new Date(parsed.data.startsAt), now, busy)
+      : resolveLocalBooking(
+          parsed.data.localDate,
+          parsed.data.localTime,
+          now,
+          busy
+        );
+
+  if (!resolution.ok) {
+    redirect(`${projectHref}?notice=booking-refused&reason=${resolution.reason}`);
+  }
+
+  const { error } = await supabase.rpc("book_discovery_meeting", {
+    p_project_id: projectId,
+    p_starts_at: resolution.startsAt,
+    p_idempotency_key: idempotencyKey,
   });
 
-  if (!error) {
-    schedulePushOutboxDrain();
-    scheduleMeetingIntegrationDrain();
+  if (error) {
+    revalidatePath(projectHref);
+    redirect(
+      `${projectHref}?notice=booking-refused&reason=${
+        error.message.includes("meeting_time_taken") ||
+        error.message.includes("project_meeting_already_booked")
+          ? "time_taken"
+          : "invalid_time"
+      }`
+    );
   }
-  revalidatePath(`/portal/projects/${parsed.data.projectId}`);
-  revalidatePath(`/admin/projects/${parsed.data.projectId}`);
-  redirect(
-    `/portal/projects/${parsed.data.projectId}?notice=${
-      error ? "booking-failed" : "meeting-booked"
-    }`
-  );
+
+  schedulePushOutboxDrain();
+  scheduleMeetingIntegrationDrain();
+  revalidatePath(projectHref);
+  revalidatePath(`/admin/projects/${projectId}`);
+  redirect(`${projectHref}?notice=meeting-booked`);
 }
 
 export async function completeProjectMeeting(formData: FormData): Promise<void> {
   await requireSystemizeOwner();
-  const parsed = meetingBookingSchema.safeParse({
+  const parsed = meetingCompletionSchema.safeParse({
     projectId: formData.get("projectId"),
     slotId: formData.get("slotId"),
     idempotencyKey: formData.get("idempotencyKey"),
@@ -316,6 +322,94 @@ export async function createPaymentRequest(
   revalidatePath(`/admin/projects/${parsed.data.projectId}`);
   revalidatePath(`/portal/projects/${parsed.data.projectId}`);
   redirect(`/admin/projects/${parsed.data.projectId}?notice=payment-created`);
+}
+
+const planInstallmentRequestSchema = z.object({
+  projectId: z.string().uuid(),
+  selectionId: z.string().uuid(),
+  installmentIndex: z.coerce.number().int().min(0).max(7),
+  paymentUrl: z.string().url().startsWith("https://").max(2_000),
+  idempotencyKey: z.string().uuid(),
+});
+
+/**
+ * Publishes the next payment for an approved system plan.
+ *
+ * There is intentionally no amount field. The database resolves the immutable client
+ * selection and its owner-authored percentage snapshot, then supplies the exact amount
+ * to `create_payment_request` itself.
+ */
+export async function createPlanInstallmentPaymentRequest(
+  _state: WorkflowActionState,
+  formData: FormData
+): Promise<WorkflowActionState> {
+  await requireSystemizeOwner();
+  const parsed = planInstallmentRequestSchema.safeParse({
+    projectId: formData.get("projectId"),
+    selectionId: formData.get("selectionId"),
+    installmentIndex: formData.get("installmentIndex"),
+    paymentUrl: formData.get("paymentUrl"),
+    idempotencyKey: formData.get("idempotencyKey"),
+  });
+  if (!parsed.success) {
+    return errorState("יש להזין קישור מאובטח ותקין לתשלום.");
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase.rpc("create_plan_installment_payment_request", {
+    p_project_id: parsed.data.projectId,
+    p_selection_id: parsed.data.selectionId,
+    p_installment_index: parsed.data.installmentIndex,
+    p_payment_url: parsed.data.paymentUrl,
+    p_idempotency_key: parsed.data.idempotencyKey,
+  });
+  if (error) {
+    return errorState(
+      error.message.includes("previous_installment_not_paid")
+        ? "אפשר לפתוח את התשלום הבא רק לאחר סימון התשלום הקודם כהתקבל."
+        : "לא הצלחנו לפרסם את בקשת התשלום המחושבת כרגע."
+    );
+  }
+
+  schedulePushOutboxDrain();
+  revalidatePath(`/admin/projects/${parsed.data.projectId}`);
+  revalidatePath(`/portal/projects/${parsed.data.projectId}`);
+  redirect(`/admin/projects/${parsed.data.projectId}?tab=commercial&notice=payment-created`);
+}
+
+const planSupportRequestSchema = planInstallmentRequestSchema.omit({ installmentIndex: true });
+
+export async function createPlanSupportPaymentRequest(
+  _state: WorkflowActionState,
+  formData: FormData
+): Promise<WorkflowActionState> {
+  await requireSystemizeOwner();
+  const parsed = planSupportRequestSchema.safeParse({
+    projectId: formData.get("projectId"),
+    selectionId: formData.get("selectionId"),
+    paymentUrl: formData.get("paymentUrl"),
+    idempotencyKey: formData.get("idempotencyKey"),
+  });
+  if (!parsed.success) return errorState("יש להזין קישור מאובטח ותקין לתשלום.");
+
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase.rpc("create_plan_support_payment_request", {
+    p_project_id: parsed.data.projectId,
+    p_selection_id: parsed.data.selectionId,
+    p_payment_url: parsed.data.paymentUrl,
+    p_idempotency_key: parsed.data.idempotencyKey,
+  });
+  if (error) {
+    return errorState(
+      error.message.includes("development_payments_not_complete")
+        ? "אפשר לפתוח את תשלום התמיכה רק לאחר השלמת תשלומי הפיתוח."
+        : "לא הצלחנו לפרסם את תשלום התמיכה כרגע."
+    );
+  }
+  schedulePushOutboxDrain();
+  revalidatePath(`/admin/projects/${parsed.data.projectId}`);
+  revalidatePath(`/portal/projects/${parsed.data.projectId}`);
+  redirect(`/admin/projects/${parsed.data.projectId}?tab=commercial&notice=payment-created`);
 }
 
 export async function markPaymentReceived(formData: FormData): Promise<void> {

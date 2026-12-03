@@ -3,32 +3,50 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { clientProjectStageLabels } from "@/features/portal/project-stage";
 import {
-  bookMeetingSlot,
-} from "@/features/portal/workflow/actions";
-import {
   formatIls,
   formatPortalDateTime,
 } from "@/features/portal/workflow/format";
 import { intakeStatusLabels } from "@/features/portal/workflow/intake";
+import { MeetingBookingPanel } from "@/features/portal/workflow/MeetingBookingPanel";
+import { bookingRejectionMessages } from "@/features/portal/workflow/meeting-availability";
 import { ProjectHistory } from "@/features/portal/workflow/ProjectHistory";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   getProjectWorkflow,
+  listMeetingBusyWindows,
   listProjectEvents,
 } from "@/server/repositories/workflow.repository";
 import { listProjectDocuments } from "@/server/repositories/document.repository";
+import { ProjectJourneyPager } from "@/features/portal/components/ProjectJourneyPager";
+import { portalStageGuidance } from "@/features/portal/onboarding";
 
 type ProjectPageProps = {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ notice?: string }>;
+  searchParams: Promise<{ notice?: string; reason?: string }>;
 };
 
 const noticeCopy: Record<string, string> = {
   "draft-saved": "הטיוטה נשמרה. אפשר לחזור ולהמשיך בדיוק מכאן.",
   "intake-submitted": "המסמך נשלח לבדיקה. נעדכן אותך כאן לאחר שנעבור עליו.",
-  "meeting-booked": "הפגישה נקבעה. המועד נשמר ומופיע בהמשך העמוד.",
-  "booking-failed": "המועד כבר אינו זמין. אפשר לבחור מועד אחר.",
+  "meeting-booked":
+    "הפגישה נקבעה. המועד נשמר, וקישור ה-Zoom והזימון ליומן בדרך אליך.",
 };
+
+/**
+ * A refused booking says which rule refused it.
+ *
+ * The reason travels in the URL because the booking action redirects, and the message
+ * itself is looked up rather than carried, so nothing a browser puts in the query string
+ * can be echoed onto the page.
+ */
+function bookingRefusal(reason: string | undefined): string {
+  if (reason && reason in bookingRejectionMessages) {
+    return bookingRejectionMessages[
+      reason as keyof typeof bookingRejectionMessages
+    ];
+  }
+  return "לא הצלחנו לקבוע את המועד הזה. אפשר לבחור מועד אחר.";
+}
 
 export default async function ProjectPage({
   params,
@@ -62,9 +80,11 @@ export default async function ProjectPage({
   const completedMeeting = workflow.meetingSlots.find(
     (slot) => slot.status === "completed"
   );
-  const availableSlots = workflow.meetingSlots.filter(
-    (slot) => slot.status === "available" && new Date(slot.starts_at) > new Date()
-  );
+  /* Only loaded when there is actually a meeting to book. */
+  const busyWindows =
+    workflow.intake?.status === "approved" && !bookedMeeting && !completedMeeting
+      ? await listMeetingBusyWindows(supabase, projectId)
+      : [];
   const pendingPayment = workflow.payments.find(
     (payment) => payment.status === "pending"
   );
@@ -84,15 +104,20 @@ export default async function ProjectPage({
 
   return (
     <main id="main-content" className="portal-main">
+      <ProjectJourneyPager projectName={project.name} phaseIndex={portalStageGuidance[project.stage].phaseIndex} />
       <Link href="/portal" className="portal-back-link">
         חזרה לאזור האישי
       </Link>
 
-      {query.notice && noticeCopy[query.notice] && (
+      {query.notice === "booking-refused" ? (
+        <p className="workflow-notice workflow-notice-attention" role="alert">
+          {bookingRefusal(query.reason)}
+        </p>
+      ) : query.notice && noticeCopy[query.notice] ? (
         <p className="workflow-notice" role="status">
           {noticeCopy[query.notice]}
         </p>
-      )}
+      ) : null}
 
       <section className="workflow-client-hero" aria-labelledby="project-title">
         <div>
@@ -104,6 +129,9 @@ export default async function ProjectPage({
             כאן מרוכז כל מה שצריך כדי לעבור מהיכרות ראשונית לתכנית עבודה
             מסודרת — בלי מידע מפוזר ובלי סימני שאלה.
           </p>
+          <Link href={`/portal/projects/${project.id}/updates`} className="portal-secondary-action">
+            צפייה בעדכוני הבנייה
+          </Link>
         </div>
         <div className="workflow-privacy-seal">
           <span aria-hidden="true">✓</span>
@@ -227,35 +255,19 @@ export default async function ProjectPage({
           <div className="workflow-card-index">הפעולה הבאה שלך</div>
           <div>
             <p className="portal-eyebrow">פגישת מיקוד</p>
-            <h2>
-              {availableSlots.length > 0
-                ? "בחרו את המועד שנוח לכם"
-                : "השאלון אושר — המועדים ייפתחו בקרוב"}
-            </h2>
+            <h2>בחרו את המועד שנוח לכם</h2>
             <p>
               הפגישה תהיה קצרה וממוקדת. נגיע אליה אחרי שכבר למדנו את החומר,
-              ולכן נוכל להתמקד בהחלטות ובשאלות החשובות.
+              ולכן נוכל להתמקד בהחלטות ובשאלות החשובות. ברגע שתבחרו מועד הוא
+              נסגר, ואנחנו שולחים אליכם קישור Zoom וזימון ליומן.
             </p>
           </div>
-          {availableSlots.length > 0 && (
-            <div className="workflow-slot-grid">
-              {availableSlots.map((slot) => (
-                <form key={slot.id} action={bookMeetingSlot}>
-                  <input type="hidden" name="projectId" value={project.id} />
-                  <input type="hidden" name="slotId" value={slot.id} />
-                  <input
-                    type="hidden"
-                    name="idempotencyKey"
-                    value={randomUUID()}
-                  />
-                  <strong>{formatPortalDateTime(slot.starts_at)}</strong>
-                  <button type="submit" className="portal-primary-action">
-                    בחירת המועד
-                  </button>
-                </form>
-              ))}
-            </div>
-          )}
+          <MeetingBookingPanel
+            projectId={project.id}
+            busy={busyWindows}
+            now={new Date()}
+            idempotencyKeys={[randomUUID(), randomUUID()]}
+          />
         </section>
       ) : bookedMeeting ? (
         <section className="workflow-primary-card workflow-primary-card-confirmed">

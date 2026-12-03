@@ -216,6 +216,54 @@ function checkServerOnlyInClient(): void {
   });
 }
 
+/*
+ * Every export of a `"use server"` module becomes a callable server endpoint, so React
+ * allows async functions and nothing else. Exporting a constant from one does not fail
+ * the type check or the production build — it throws at module evaluation, taking down
+ * every screen that imports it, which is a bad way to find out.
+ *
+ * Types and interfaces are erased before runtime and are fine.
+ */
+function checkServerActionExports(): void {
+  const violations: string[] = [];
+
+  for (const file of walkFiles(SRC, [".ts", ".tsx"])) {
+    const content = readFile(file);
+    const firstStatement = content
+      .split("\n")
+      .map((line) => line.trim())
+      .find((line) => line.length > 0 && !line.startsWith("//"));
+
+    if (
+      firstStatement !== '"use server";' &&
+      firstStatement !== "'use server';"
+    ) {
+      continue;
+    }
+
+    for (const [index, line] of content.split("\n").entries()) {
+      const match = /^export\s+(?!async\s+function)(?!type\s)(?!interface\s)(const|let|var|class|function|default)\b/.exec(
+        line.trim()
+      );
+      if (match) {
+        violations.push(
+          `${relPath(file)}:${index + 1}: "use server" module exports a non-async ${match[1]}`
+        );
+      }
+    }
+  }
+
+  results.push({
+    name: "Server action exports",
+    passed: violations.length === 0,
+    message:
+      violations.length === 0
+        ? 'All "use server" modules export only async functions.'
+        : `Found ${violations.length} illegal export(s) in "use server" module(s).`,
+    files: violations.length > 0 ? violations : undefined,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 4. .env.example vs environment schema parity
 // ---------------------------------------------------------------------------
@@ -436,6 +484,7 @@ console.log("\n🔍 Architecture Validation\n");
 checkClientConfig();
 checkPhysicalRTL();
 checkServerOnlyInClient();
+checkServerActionExports();
 checkEnvParity();
 checkRouteConventions();
 checkDeprecatedConventions();

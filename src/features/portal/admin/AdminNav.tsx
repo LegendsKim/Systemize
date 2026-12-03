@@ -36,6 +36,7 @@ const icons = {
     "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm7.2 3.5 1.3 1-.9 2.2-1.7-.2a7 7 0 0 1-1.3 1.3l.2 1.7-2.2.9-1-1.3a7 7 0 0 1-1.8 0l-1 1.3-2.2-.9.2-1.7A7 7 0 0 1 7.5 15l-1.7.2-.9-2.2 1.3-1a7 7 0 0 1 0-1.8l-1.3-1 .9-2.2 1.7.2a7 7 0 0 1 1.3-1.3l-.2-1.7 2.2-.9 1 1.3a7 7 0 0 1 1.8 0l1-1.3 2.2.9-.2 1.7a7 7 0 0 1 1.3 1.3l1.7-.2.9 2.2-1.3 1a7 7 0 0 1 0 1.8Z",
   templates:
     "M14 4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8l-4-4Zm0 0v4h4M9 13h6M9 16.5h4",
+  projects: "M12 3 3 7.5l9 4.5 9-4.5L12 3Zm-9 9 9 4.5 9-4.5m-18 4.5 9 4.5 9-4.5",
 } as const;
 
 type NavKey = keyof typeof icons;
@@ -68,7 +69,21 @@ const systemGroup = {
   ],
 } as const;
 
-const primaryNavItems = [...operationsGroup.items, ...systemGroup.items] as const;
+const mobileNavItems = [
+  { href: "/admin", label: "סקירה", icon: "overview" },
+  { href: "/admin/leads", label: "לידים", icon: "leads" },
+  { href: "/admin/companies", label: "לקוחות", icon: "companies" },
+  { href: "/admin/templates", label: "תבניות", icon: "templates" },
+] as const;
+
+/*
+ * "פרויקטים" opens the switcher instead of navigating, because there is no project index
+ * route — a project is always reached by name. It sits in the bar rather than only on
+ * project screens: the trigger used to render under `isProjectRoute`, so from the
+ * overview the console had no route to a project at all, and everything behind one
+ * (invitations, documents, payments) was unreachable on a phone.
+ */
+const projectsNavLabel = "פרויקטים";
 
 export function AdminNav({ unreadCount, projects }: AdminNavProps) {
   const pathname = usePathname();
@@ -109,18 +124,11 @@ export function AdminNav({ unreadCount, projects }: AdminNavProps) {
   const currentProject = projects.find((project) =>
     isCurrentAdminRoute(pathname, `/admin/projects/${project.id}`)
   );
-  const currentItem = primaryNavItems.find((item) =>
-    isCurrentAdminRoute(pathname, item.href)
-  );
-  const currentLabel = currentProject
-    ? `פרויקט · ${currentProject.name}`
-    : pathname.startsWith("/admin/projects")
-      ? "פרויקטים"
-      : (currentItem?.label ?? "ניהול");
+  const isProjectRoute = pathname.startsWith("/admin/projects");
 
   return (
     <>
-      <div className="admin-mobile-nav-bar">
+      {isProjectRoute ? <div className="admin-mobile-nav-bar">
         <button
           type="button"
           className="admin-nav-trigger"
@@ -133,10 +141,12 @@ export function AdminNav({ unreadCount, projects }: AdminNavProps) {
             <span />
             <span />
           </span>
-          תפריט
+          החלפת פרויקט
         </button>
-        <span className="admin-mobile-nav-current">{currentLabel}</span>
-      </div>
+        <span className="admin-mobile-nav-current">
+          {currentProject?.name ?? "פרויקטים"}
+        </span>
+      </div> : null}
 
       <AdminNavLinks
         className="admin-nav admin-nav-desktop"
@@ -158,13 +168,13 @@ export function AdminNav({ unreadCount, projects }: AdminNavProps) {
           <div className="admin-nav-drawer">
             <header className="admin-nav-drawer-head">
               <div>
-                <span>סביבת הניהול</span>
-                <strong id="admin-nav-dialog-title">מעבר בין אזורים</strong>
+                <span>פרויקטים פעילים</span>
+                <strong id="admin-nav-dialog-title">בחירת פרויקט</strong>
               </div>
               <button
                 type="button"
                 className="admin-nav-drawer-close"
-                aria-label="סגירת התפריט"
+                aria-label="סגירת בורר הפרויקטים"
                 autoFocus
                 onClick={closeMenu}
               >
@@ -180,18 +190,98 @@ export function AdminNav({ unreadCount, projects }: AdminNavProps) {
                 </svg>
               </button>
             </header>
-            <AdminNavLinks
-              className="admin-nav admin-nav-drawer-list"
-              pathname={pathname}
-              unreadCount={unreadCount}
-              projects={projects}
-              onNavigate={closeMenu}
-            />
+            <nav className="admin-nav admin-nav-drawer-list" aria-label="פרויקטים פעילים">
+              <AdminProjectLinks projects={projects} pathname={pathname} onNavigate={closeMenu} />
+            </nav>
           </div>
         </dialog>
       ) : null}
+
+      <nav className="admin-mobile-bottom-nav" aria-label="ניווט ראשי בניהול">
+        <AdminNavLink
+          item={mobileNavItems[0]}
+          pathname={pathname}
+          unreadCount={unreadCount}
+        />
+        <button
+          type="button"
+          className="admin-mobile-nav-projects"
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          data-current={isProjectRoute || undefined}
+          onClick={() => setMenuOpen(true)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d={icons.projects}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {projectsNavLabel}
+        </button>
+        {mobileNavItems.slice(1).map((item) => (
+          <AdminNavLink
+            key={item.href}
+            item={item}
+            pathname={pathname}
+            unreadCount={unreadCount}
+          />
+        ))}
+      </nav>
     </>
   );
+}
+
+function AdminProjectLinks({
+  projects,
+  pathname,
+  onNavigate,
+}: {
+  readonly projects: readonly AdminNavProject[];
+  readonly pathname: string;
+  readonly onNavigate?: () => void;
+}) {
+  if (projects.length === 0) {
+    return <p className="admin-nav-project-empty">אין פרויקטים פעילים</p>;
+  }
+
+  return projects.map((project) => {
+    const href = `/admin/projects/${project.id}`;
+    return (
+      <div key={project.id} className="admin-nav-project-row">
+        <Link
+          href={href}
+          className="admin-nav-project"
+          aria-label={`${project.name}, ${projectStageLabels[project.stage]}`}
+          aria-current={isCurrentAdminRoute(pathname, href) ? "page" : undefined}
+          onClick={onNavigate}
+        >
+          <span className="admin-nav-project-marker" aria-hidden="true" />
+          <span className="admin-nav-project-copy">
+            <strong>{project.name}</strong>
+            <small>{projectStageLabels[project.stage]}</small>
+          </span>
+        </Link>
+        {/*
+          * Invitations live behind the project's access tab, which is two taps and a
+          * guess away from here. Naming the destination is the difference between a
+          * feature that exists and one an operator can find.
+          */}
+        <Link
+          href={`${href}?tab=client`}
+          className="admin-nav-project-access"
+          aria-label={`גישה והזמנות — ${project.name}`}
+          onClick={onNavigate}
+        >
+          גישה והזמנות
+        </Link>
+      </div>
+    );
+  });
 }
 
 function AdminNavLinks({

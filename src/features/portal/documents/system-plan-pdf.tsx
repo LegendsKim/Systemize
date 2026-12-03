@@ -3,6 +3,7 @@ import type { PropsWithChildren, ReactNode } from "react";
 import {
   Document,
   Font,
+  Image,
   Page,
   Path,
   StyleSheet,
@@ -13,7 +14,11 @@ import {
   type TextProps,
 } from "@react-pdf/renderer";
 import { systemizeMarkGeometry } from "@/components/brand/systemize-mark-geometry";
-import type { SystemPlanDocumentVersionSnapshot } from "@/server/repositories/document.repository";
+import type {
+  DocumentSignatureSnapshot,
+  PlanCommercialSelectionSnapshot,
+  SystemPlanDocumentVersionSnapshot,
+} from "@/server/repositories/document.repository";
 import {
   recommendedSystemPlanOption,
   systemPlanAppendix,
@@ -115,6 +120,13 @@ const styles = StyleSheet.create({
   appendixEntry: { marginTop: 13, paddingTop: 10, borderTopWidth: 1, borderTopColor: palette.line },
 
   verification: { marginTop: 20, paddingTop: 8, borderTopWidth: 1, borderTopColor: palette.line, color: palette.muted, fontSize: 6.5, textAlign: "left" },
+  signatureCard: { marginTop: 22, padding: 18, borderWidth: 1, borderColor: palette.line, borderRadius: 8, backgroundColor: palette.accentSoft },
+  selectionCard: { marginTop: 14, padding: 14, borderWidth: 1, borderColor: palette.accent, borderRadius: 8 },
+  signatureImage: { width: 230, height: 100, alignSelf: "flex-end", objectFit: "contain", marginTop: 14, marginBottom: 10, backgroundColor: "#ffffff" },
+  signatureRow: { display: "flex", flexDirection: "row-reverse", gap: 10, marginTop: 8 },
+  signatureItem: { width: "48%", paddingTop: 7, borderTopWidth: 1, borderTopColor: palette.line },
+  declarationList: { marginTop: 18, paddingTop: 12, borderTopWidth: 1, borderTopColor: palette.line },
+  declaration: { marginTop: 7, color: palette.body, fontSize: 9, lineHeight: 1.5, textAlign: "right" },
   footer: { position: "absolute", right: 48, bottom: 24, left: 48, display: "flex", flexDirection: "row-reverse", justifyContent: "space-between", color: palette.muted, fontSize: 7 },
 });
 
@@ -222,8 +234,12 @@ function Definition({
 
 function SystemPlanPdfDocument({
   version,
+  signature,
+  selection,
 }: {
   readonly version: SystemPlanDocumentVersionSnapshot;
+  readonly signature?: DocumentSignatureSnapshot | null;
+  readonly selection?: PlanCommercialSelectionSnapshot | null;
 }) {
   const { content } = version;
   const recommended = recommendedSystemPlanOption(content);
@@ -440,12 +456,66 @@ function SystemPlanPdfDocument({
           {footer}
         </Page>
       )}
+      {signature ? (
+        <Page size="A4" style={styles.appendixPage} wrap={false}>
+          <View style={styles.topRule} fixed />
+          <View style={styles.bottomRule} fixed />
+          <BrandLockup />
+          <RtlText style={styles.eyebrow}>אישור לקוח וראיית חתימה</RtlText>
+          <RtlText style={styles.sectionTitle}>התוכנית אושרה ונחתמה</RtlText>
+          <RtlText style={styles.lead}>
+            עמוד זה מקושר לגרסת המסמך ולתוכן המדויק שעליהם חתם הלקוח.
+          </RtlText>
+          {selection ? (
+            <View style={styles.selectionCard}>
+              <RtlText style={styles.subsectionTitle}>הבחירה המסחרית שאושרה</RtlText>
+              <RtlText style={styles.paragraph}>
+                {`חלופת פיתוח: ${content.developmentOptions[selection.developmentOptionIndex]?.name ?? "החלופה שנבחרה"}`}
+              </RtlText>
+              <RtlText style={styles.price}>
+                {money.format(selection.developmentPriceAgorot / 100)}
+              </RtlText>
+              <RtlText style={styles.meta}>
+                {selection.supportDecision === "selected"
+                  ? `מסלול אחרי העלייה: ${content.supportPlans[selection.supportOptionIndex ?? -1]?.name ?? "המסלול שנבחר"} — התשלום ייגבה בנפרד לאחר העלייה לאוויר.`
+                  : "מסלול אחרי העלייה: ההחלטה והתשלום נדחו למועד מאוחר יותר."}
+              </RtlText>
+            </View>
+          ) : null}
+          <View style={styles.signatureCard}>
+            <RtlText style={styles.subsectionTitle}>חתימת הלקוח</RtlText>
+            <Image src={signature.signatureDataUrl} style={styles.signatureImage} />
+            <View style={styles.signatureRow}>
+              <View style={styles.signatureItem}>
+                <RtlText style={styles.metaLabel}>שם החותם</RtlText>
+                <RtlText style={styles.metaValue}>{signature.signerName}</RtlText>
+              </View>
+              <View style={styles.signatureItem}>
+                <RtlText style={styles.metaLabel}>מועד החתימה</RtlText>
+                <LtrText style={styles.metaValue}>{date.format(new Date(signature.occurredAt))}</LtrText>
+              </View>
+            </View>
+            <View style={styles.declarationList}>
+              <RtlText style={styles.declaration}>✓ החותם הצהיר כי הוא מוסמך לאשר בשם הלקוח.</RtlText>
+              <RtlText style={styles.declaration}>✓ החותם הצהיר כי קרא את התוכנית ואת תנאיה.</RtlText>
+              <RtlText style={styles.declaration}>✓ החותם אישר את התוכנית והסכים להתקדם לפיה.</RtlText>
+            </View>
+          </View>
+          <LtrText style={styles.verification}>{`DOCUMENT SHA-256: ${signature.documentContentHash}`}</LtrText>
+          <LtrText style={styles.verification}>{`SIGNATURE SHA-256: ${signature.signatureSha256}`}</LtrText>
+          {footer}
+        </Page>
+      ) : null}
     </Document>
   );
 }
 
 export async function renderSystemPlanPdf(
-  version: SystemPlanDocumentVersionSnapshot
+  version: SystemPlanDocumentVersionSnapshot,
+  signature?: DocumentSignatureSnapshot | null,
+  selection?: PlanCommercialSelectionSnapshot | null
 ): Promise<Buffer> {
-  return renderToBuffer(<SystemPlanPdfDocument version={version} />);
+  return renderToBuffer(
+    <SystemPlanPdfDocument version={version} signature={signature} selection={selection} />
+  );
 }

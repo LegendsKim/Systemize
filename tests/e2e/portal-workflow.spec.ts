@@ -12,7 +12,7 @@ test.describe.serial("authenticated client journey", () => {
     "Run with npm run test:e2e:portal so deterministic local auth fixtures exist."
   );
 
-  test("owner mobile navigation uses a drawer and a non-scrolling project grid", async ({
+  test("owner mobile navigation uses a drawer and keeps every project area on screen", async ({
     browser,
     baseURL,
   }) => {
@@ -30,12 +30,12 @@ test.describe.serial("authenticated client journey", () => {
         `/admin/projects/${portalE2EProjects.clientA}?tab=overview`
       );
 
-      const trigger = page.getByRole("button", { name: "תפריט" });
+      const trigger = page.getByRole("button", { name: "החלפת פרויקט" });
       await expect(trigger).toBeVisible();
       await expect(page.locator(".admin-nav-desktop")).toBeHidden();
       await trigger.click();
 
-      const drawer = page.getByRole("dialog", { name: "מעבר בין אזורים" });
+      const drawer = page.getByRole("dialog", { name: "בחירת פרויקט" });
       await expect(drawer).toBeVisible();
       await expect(
         drawer.getByRole("link", { name: "E2E Project A, ליד חדש" })
@@ -48,17 +48,152 @@ test.describe.serial("authenticated client journey", () => {
       await expect(drawer).toHaveCount(0);
       await expect(trigger).toBeFocused();
 
+      /*
+       * Asserts the guarantee, not the technique. The old version pinned
+       * `display: grid` with two columns, which is one way to keep seven areas
+       * reachable — the underline row from the handoff is another. What must hold either
+       * way: nothing scrolls sideways, and every tab is on screen and legible.
+       */
       const tabLayout = await page.locator(".admin-project-tabs").evaluate((tabs) => {
-        const style = getComputedStyle(tabs);
+        const links = [...tabs.querySelectorAll<HTMLElement>("a")];
+        const bar = tabs.getBoundingClientRect();
         return {
-          display: style.display,
-          columns: style.gridTemplateColumns.split(" ").length,
-          overflows: tabs.scrollWidth > tabs.clientWidth,
+          count: links.length,
+          overflows: tabs.scrollWidth > tabs.clientWidth + 1,
+          clipped: links.some((link) => link.scrollWidth > link.clientWidth + 1),
+          offScreen: links.filter((link) => {
+            const box = link.getBoundingClientRect();
+            return box.left < bar.left - 1 || box.right > bar.right + 1;
+          }).length,
         };
       });
-      expect(tabLayout).toEqual({ display: "grid", columns: 2, overflows: false });
+      expect(tabLayout).toEqual({
+        count: 7,
+        overflows: false,
+        clipped: false,
+        offScreen: 0,
+      });
     } finally {
       await ownerContext.close();
+    }
+  });
+
+  test("owner build update is a focused mobile workspace", async ({ browser, baseURL }) => {
+    const origin = baseURL ?? "http://127.0.0.1:3000";
+    const ownerContext = await authenticatedPortalContext(
+      browser,
+      portalE2EUsers.owner,
+      origin
+    );
+
+    try {
+      const page = await ownerContext.newPage();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/admin/projects/${portalE2EProjects.clientA}?tab=build`);
+
+      await expect(page.locator(".admin-mobile-header")).toBeHidden();
+      await expect(page.locator(".admin-mobile-bottom-nav")).toBeHidden();
+      await expect(
+        page.getByRole("heading", {
+          name: "הדבק את פלט ה־AI, המערכת תבנה עדכון",
+          level: 2,
+        })
+      ).toBeVisible();
+      await expect(page.locator(".build-update-autofill")).toBeVisible();
+      await expect(page.locator(".build-update-preview")).toBeVisible();
+      await expect(page.locator(".build-update-publish-bar")).toBeVisible();
+
+      const visibleTabs = await page
+        .locator(".admin-project-tabs a:visible")
+        .allTextContents();
+      expect(visibleTabs).toEqual([
+        "מסמכים",
+        "עדכון ללקוח",
+        "תשלומים",
+        "היסטוריה",
+      ]);
+
+      const geometry = await page.locator(".admin-page").evaluate((screen) => ({
+        overflows: screen.scrollWidth > screen.clientWidth + 1,
+        publishBottom:
+          screen.querySelector(".build-update-publish-bar")?.getBoundingClientRect().bottom ?? 0,
+        viewportHeight: window.innerHeight,
+      }));
+      expect(geometry.overflows).toBe(false);
+      expect(geometry.publishBottom).toBeLessThanOrEqual(geometry.viewportHeight + 1);
+
+      const accessibility = await new AxeBuilder({ page })
+        .include(".admin-page")
+        .analyze();
+      expect(accessibility.violations).toEqual([]);
+    } finally {
+      await ownerContext.close();
+    }
+  });
+
+  /*
+   * The five destinations of PRODUCT §12 were laid into a four-column track, so the fifth
+   * tab wrapped onto a second row and the bar grew a phantom line over the content. The
+   * assertion is on the rendered geometry rather than the column count, because any
+   * future cause of a wrap — a longer label, a wider badge — is the same defect.
+   */
+  test("both bottom bars keep every destination on one row at phone widths", async ({
+    browser,
+    baseURL,
+  }) => {
+    const origin = baseURL ?? "http://127.0.0.1:3000";
+    const [ownerContext, clientContext] = await Promise.all([
+      authenticatedPortalContext(browser, portalE2EUsers.owner, origin),
+      authenticatedPortalContext(browser, portalE2EUsers.clientA, origin),
+    ]);
+
+    async function rowsAndOverflow(page: import("@playwright/test").Page, selector: string) {
+      return page.locator(selector).evaluate((bar) => {
+        // Buttons count too: the console's project switcher opens a drawer rather than
+        // navigating, and a wrap caused by it is the same defect as one caused by a link.
+        const cells = [...bar.querySelectorAll<HTMLElement>(":scope > a, :scope > button")];
+        return {
+          items: cells.length,
+          rows: new Set(cells.map((cell) => cell.getBoundingClientRect().top)).size,
+          overflows: bar.scrollWidth > bar.clientWidth + 1,
+          clipped: cells.some((cell) => cell.scrollWidth > cell.clientWidth + 1),
+        };
+      });
+    }
+
+    try {
+      const clientPage = await clientContext.newPage();
+      const ownerPage = await ownerContext.newPage();
+
+      for (const width of [320, 360, 390]) {
+        await clientPage.setViewportSize({ width, height: 844 });
+        await clientPage.goto("/portal/documents");
+        await expect(clientPage.locator(".portal-mobile-nav")).toBeVisible();
+        expect(await rowsAndOverflow(clientPage, ".portal-mobile-nav"), `client @${width}`).toEqual({
+          items: 5,
+          rows: 1,
+          overflows: false,
+          clipped: false,
+        });
+
+        await ownerPage.setViewportSize({ width, height: 844 });
+        await ownerPage.goto("/admin");
+        await expect(ownerPage.locator(".admin-mobile-bottom-nav")).toBeVisible();
+        expect(await rowsAndOverflow(ownerPage, ".admin-mobile-bottom-nav"), `owner @${width}`).toEqual({
+          items: 5,
+          rows: 1,
+          overflows: false,
+          clipped: false,
+        });
+
+        // Reaching a project must not depend on already being on one: the switcher used
+        // to render only on project routes, which left the overview with no way in.
+        await expect(
+          ownerPage.locator(".admin-mobile-nav-projects")
+        ).toBeVisible();
+      }
+    } finally {
+      await Promise.all([ownerContext.close(), clientContext.close()]);
     }
   });
 
@@ -79,12 +214,10 @@ test.describe.serial("authenticated client journey", () => {
 
       await ownerPage.goto("/admin/projects");
       await expect(
-        ownerPage.locator('a[href="/admin/projects"]').first()
+        ownerPage.getByRole("heading", { name: "פרויקטים", level: 1 })
       ).toBeVisible();
       await expect(
-        ownerPage.locator(
-          `a[href="/admin/projects/${portalE2EProjects.clientA}"]`
-        )
+        ownerPage.getByRole("link", { name: "E2E Project A, ליד חדש" })
       ).toBeVisible();
 
       /*
@@ -94,7 +227,7 @@ test.describe.serial("authenticated client journey", () => {
        */
       await clientPage.goto("/portal");
       const orientation = clientPage.getByRole("button", {
-        name: "הבנתי, קדימה לאזור האישי",
+        name: "דילוג",
       });
       if (await orientation.isVisible()) {
         await orientation.click();
@@ -189,21 +322,33 @@ test.describe.serial("authenticated client journey", () => {
         .click();
       await expect(ownerPage).toHaveURL(/notice=review-saved/);
 
-      const slotInput = ownerPage.locator('input[type="datetime-local"]');
-      await expect(slotInput).toBeVisible();
-      await slotInput.fill("2026-08-10T10:00");
-      await slotInput.locator("xpath=ancestor::form").locator(
-        'button[type="submit"]'
-      ).click();
-      await expect(ownerPage).toHaveURL(/notice=slot-created/);
+      /*
+       * Nothing is published on the owner's side any more: approving the intake is the
+       * whole handover, and the next thing that happens is the client picking a time out
+       * of the standing availability.
+       */
+      await expect(
+        ownerPage.getByText("הלקוח קובע את המועד בעצמו מתוך הזמינות הקבועה.")
+      ).toBeVisible();
 
       await clientPage.goto(
         `/portal/projects/${portalE2EProjects.clientA}`
       );
-      await clientPage
-        .locator(".workflow-slot-grid")
-        .getByRole("button")
-        .click();
+      const bookingForm = clientPage.locator(
+        'form.meeting-booking-form:has(input[name="startsAt"])'
+      );
+      await expect(bookingForm).toBeVisible();
+
+      // A grid of times is the one screen in the journey a client has to operate rather
+      // than read, so it is audited where it stands instead of on a static page.
+      const bookingAudit = await new AxeBuilder({ page: clientPage })
+        .include(".meeting-booking")
+        .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+        .analyze();
+      expect(bookingAudit.violations).toEqual([]);
+
+      await bookingForm.locator("label.meeting-slot").first().click();
+      await bookingForm.getByRole("button", { name: "קביעת הפגישה" }).click();
       await expect(clientPage).toHaveURL(/notice=meeting-booked/);
       await expect(
         clientPage.getByText("מכינים את קישור ה־Zoom")

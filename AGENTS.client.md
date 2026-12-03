@@ -60,6 +60,8 @@ Components use logical layout properties even while Hebrew is the sole locale.
 - `/projects/athletetrack`
 - `/projects/finquest`
 - `/projects/guesto`
+- `/projects/solq`
+- `/projects/crisis-instinct`
 - `/privacy`
 - `/terms`
 - `/accessibility`

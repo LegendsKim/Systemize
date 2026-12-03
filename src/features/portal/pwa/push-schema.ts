@@ -24,7 +24,6 @@ export const mutableNotificationCategories = [
   "client_intake_submitted",
   "client_intake_approved",
   "client_intake_changes_requested",
-  "meeting_slots_opened",
   "meeting_booked",
   "document_published",
 ] as const;

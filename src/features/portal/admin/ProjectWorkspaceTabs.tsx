@@ -20,6 +20,7 @@ export function ProjectWorkspaceTabs({
         <Link
           key={tab.id}
           href={adminProjectTabHref(projectId, tab.id)}
+          data-tab={tab.id}
           aria-current={activeTab === tab.id ? "page" : undefined}
         >
           {tab.label}

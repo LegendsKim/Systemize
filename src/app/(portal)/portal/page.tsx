@@ -12,7 +12,15 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { listClientProjects } from "@/server/repositories/portal.repository";
 import { getPushSettingsSnapshot } from "@/server/repositories/push.repository";
 import { listProjectWorkflows } from "@/server/repositories/workflow.repository";
-import { listProjectDocuments } from "@/server/repositories/document.repository";
+import {
+  listDocumentDecisions,
+  listPlanCommercialSelections,
+  listProjectDocuments,
+} from "@/server/repositories/document.repository";
+import { listPublishedUpdates } from "@/server/repositories/update.repository";
+import { BuildUpdateCard } from "@/features/portal/updates/BuildUpdateCard";
+import { formatUpdateAge } from "@/features/portal/updates/update-age";
+import { portalJourneyPhases } from "@/features/portal/onboarding";
 
 type PortalHomePageProps = {
   /** `welcome=1` is set by the OAuth callback on a fresh sign-in, and only then. */
@@ -52,9 +60,12 @@ export default async function PortalHomePage({
 
   const projects = await listClientProjects(supabase, identity.userId);
   const projectIds = projects.map((project) => project.id);
-  const [workflows, documents] = await Promise.all([
+  const [workflows, documents, updates, decisions, selections] = await Promise.all([
     listProjectWorkflows(supabase, projectIds),
     listProjectDocuments(supabase, projectIds),
+    listPublishedUpdates(supabase, projectIds),
+    listDocumentDecisions(supabase, projectIds),
+    listPlanCommercialSelections(supabase, projectIds),
   ]);
   const welcome = welcomeParam;
   const supportHref = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(
@@ -69,19 +80,86 @@ export default async function PortalHomePage({
    * screens now read the same derivation.
    */
   const clientActions = actionsFor(
-    derivePortalActionsForProjects(projects, workflows, new Date(), documents),
+    derivePortalActionsForProjects(
+      projects,
+      workflows,
+      new Date(),
+      documents,
+      decisions,
+      selections
+    ),
     "client"
   );
   const requiredNow = clientActions.filter((action) => action.urgency === "now");
   const requiredByProject = new Set(
     requiredNow.map((action) => action.projectId)
   );
+  const primaryProject = projects[0] ?? null;
+  const primaryGuidance = primaryProject
+    ? portalStageGuidance[primaryProject.stage]
+    : null;
+  const primaryAction = requiredNow[0] ?? null;
+  const latestUpdate = primaryProject
+    ? updates.find((update) => update.projectId === primaryProject.id) ?? null
+    : null;
 
   return (
     <main id="main-content" className="portal-main">
       {welcome === "1" && (
         <PortalArrival firstName={identity.fullName.trim().split(" ")[0] ?? ""} />
       )}
+      <div className="portal-mobile-home">
+        {primaryProject && primaryGuidance ? (
+          <>
+            <section className="portal-mobile-stage-card" aria-labelledby="mobile-project-title">
+              <div className="portal-mobile-stage-head">
+                <p className="portal-mobile-stage-kicker">שלב {primaryGuidance.phaseIndex} מתוך 4 · {primaryGuidance.phase}</p>
+                <span>{primaryGuidance.clientActionRequired || primaryAction ? "ממתין לך" : "בטיפול שלנו"}</span>
+              </div>
+              <h1 id="mobile-project-title">{primaryGuidance.headline}</h1>
+              <p>{primaryGuidance.detail}</p>
+              <div className="portal-mobile-progress-value">
+                <div className="portal-mobile-progress-metric">
+                  <span>התקדמות מאושרת</span>
+                  <strong dir="ltr">{primaryProject.progressPercent}%</strong>
+                </div>
+                <div className="portal-mobile-update-age">
+                  <span>עדכון אחרון</span>
+                  <strong>{formatUpdateAge(latestUpdate?.publishedAt ?? null)}</strong>
+                </div>
+              </div>
+              <div className="portal-progress-track" role="progressbar" aria-label={`התקדמות ${primaryProject.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={primaryProject.progressPercent}>
+                <span style={{ inlineSize: `${primaryProject.progressPercent}%` }} />
+              </div>
+              <ol className="portal-mobile-phase-rail" aria-label="שלבי הפרויקט">
+                {portalJourneyPhases.map((phase, index) => (
+                  <li key={phase} data-state={index + 1 < primaryGuidance.phaseIndex ? "complete" : index + 1 === primaryGuidance.phaseIndex ? "current" : "upcoming"}>
+                    <span aria-hidden="true">{index + 1 < primaryGuidance.phaseIndex ? "✓" : index + 1}</span>
+                    <small>{phase}</small>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {primaryAction ? (
+              <section className="portal-mobile-next-action" aria-labelledby="mobile-next-action-title">
+                <div><span>הפעולה הבאה שלך</span><small>{primaryAction.projectName}</small></div>
+                <h2 id="mobile-next-action-title">{primaryAction.title}</h2>
+                <p>{primaryAction.detail}</p>
+                <Link href={primaryAction.clientHref} className="portal-primary-action">{primaryAction.cta}</Link>
+              </section>
+            ) : (
+              <section className="portal-mobile-all-clear" aria-label="אין פעולות שממתינות לך">
+                <span aria-hidden="true">✓</span>
+                <div><h2>הכול מתקדם</h2><p>אין כרגע פעולה שמחכה להחלטה שלך.</p></div>
+              </section>
+            )}
+
+          </>
+        ) : (
+          <section className="portal-empty-state"><h1>החשבון שלך מוכן</h1><p>אנחנו מחברים עכשיו את הפרויקט שלך לאזור האישי.</p></section>
+        )}
+      </div>
       <section className="portal-welcome" aria-labelledby="portal-welcome-title">
         <div className="portal-welcome-copy">
           <p className="portal-eyebrow">ברוך הבא ל־SYSTEMIZE</p>
@@ -91,13 +169,6 @@ export default async function PortalHomePage({
             מה מחכה לך ומה אנחנו עושים בהמשך.
           </p>
         </div>
-        <aside className="portal-confidence-card" aria-label="המידע שלך במקום בטוח">
-          <span className="portal-confidence-icon" aria-hidden="true">✓</span>
-          <div>
-            <strong>הגעת למקום הנכון</strong>
-            <p>המידע כאן אישי, מאובטח וזמין רק למי ששויך לפרויקט.</p>
-          </div>
-        </aside>
       </section>
 
       {requiredNow.length > 0 && (
@@ -179,7 +250,7 @@ export default async function PortalHomePage({
                 </span>
                 <p className="portal-card-company">{project.companyName}</p>
               </div>
-              <div>
+              <div className="portal-card-title">
                 <h2>{project.name}</h2>
                 <p className="portal-stage-label">
                   {clientProjectStageLabels[project.stage]}
@@ -189,31 +260,58 @@ export default async function PortalHomePage({
                 <span>מה קורה עכשיו</span>
                 <strong>{portalStageGuidance[project.stage].headline}</strong>
               </div>
-              <div className="portal-project-status">
-                <span>התקדמות מאושרת</span>
-                <strong>{project.progressPercent}%</strong>
+              {/*
+               * Progress and its call to action are one block rather than three siblings,
+               * so a wide desktop card can move the whole meter into a second column
+               * instead of stretching a single 1100px button across the card's foot.
+               */}
+              <div className="portal-card-progress">
+                <div className="portal-project-status">
+                  <span>התקדמות מאושרת</span>
+                  <strong>{project.progressPercent}%</strong>
+                </div>
+                <div
+                  className="portal-progress-track"
+                  role="progressbar"
+                  aria-label={`התקדמות ${project.name}`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={project.progressPercent}
+                >
+                  <span style={{ inlineSize: `${project.progressPercent}%` }} />
+                </div>
+                <Link
+                  href={`/portal/projects/${project.id}`}
+                  className="portal-primary-action"
+                >
+                  לצפייה בתמונת המצב
+                </Link>
               </div>
-              <div
-                className="portal-progress-track"
-                role="progressbar"
-                aria-label={`התקדמות ${project.name}`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={project.progressPercent}
-              >
-                <span style={{ inlineSize: `${project.progressPercent}%` }} />
-              </div>
-              <Link
-                href={`/portal/projects/${project.id}`}
-                className="portal-primary-action"
-              >
-                לצפייה בתמונת המצב
-              </Link>
             </article>
           ))}
           </div>
         </section>
       )}
+
+      {/*
+       * PRODUCT.md §12 puts the latest update on *the client home screen*, not on the
+       * mobile one. It used to live inside the mobile-only block, which meant a client on
+       * a desktop had no build update on the screen they land on at all.
+       */}
+      {primaryProject && latestUpdate ? (
+        <section className="portal-latest-update" aria-labelledby="latest-update-title">
+          <div className="portal-section-heading">
+            <h2 id="latest-update-title">עדכוני בנייה</h2>
+            <Link
+              href={`/portal/projects/${primaryProject.id}/updates`}
+              className="portal-text-link"
+            >
+              לכל העדכונים
+            </Link>
+          </div>
+          <BuildUpdateCard update={latestUpdate} compact />
+        </section>
+      ) : null}
 
       <section className="portal-orientation" aria-labelledby="orientation-title">
         <div className="portal-section-heading">

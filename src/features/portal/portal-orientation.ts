@@ -57,7 +57,9 @@ export const portalOrientationPointers: readonly PortalOrientationPointer[] = [
     detail: "כל גרסה שפורסמה נשמרת. אפשר לצפות באתר או להוריד PDF זהה.",
   },
   {
-    label: "עדכונים",
-    detail: "יומן ההתראות המלא. שום עדכון לא נעלם, גם אם לא היית מחובר.",
+    // Named for the tab it actually lives behind. PRODUCT §12 keeps the notification log
+    // under "עוד"; pointing at a destination that is not in the bar teaches the wrong map.
+    label: "עוד",
+    detail: "יומן ההתראות המלא, ההגדרות והיציאה מהחשבון. שום עדכון לא נעלם, גם אם לא היית מחובר.",
   },
 ];

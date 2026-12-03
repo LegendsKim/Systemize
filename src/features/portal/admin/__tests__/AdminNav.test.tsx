@@ -50,18 +50,17 @@ describe("AdminNav project category", () => {
       />
     );
 
-    expect(screen.getByText("פרויקט · Lumin")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "תפריט" }));
+    expect(document.querySelector(".admin-mobile-nav-current")).toHaveTextContent("Lumin");
+    fireEvent.click(screen.getByRole("button", { name: "החלפת פרויקט" }));
 
-    const drawer = await screen.findByRole("dialog", { name: "מעבר בין אזורים" });
-    expect(within(drawer).getByRole("link", { name: "סקירה" })).toBeInTheDocument();
+    const drawer = await screen.findByRole("dialog", { name: "בחירת פרויקט" });
     expect(
       within(drawer).getByRole("link", { name: "Lumin, פיתוח וביצוע" })
     ).toHaveAttribute("aria-current", "page");
 
-    fireEvent.click(within(drawer).getByRole("button", { name: "סגירת התפריט" }));
+    fireEvent.click(within(drawer).getByRole("button", { name: "סגירת בורר הפרויקטים" }));
     await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "מעבר בין אזורים" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("dialog", { name: "בחירת פרויקט" })).not.toBeInTheDocument()
     );
   });
 
@@ -115,5 +114,57 @@ describe("AdminNav project category", () => {
     expect(copy).not.toBeNull();
     expect(copy?.querySelector("strong")).toHaveTextContent("Lumin");
     expect(copy?.querySelector("small")).toHaveTextContent("אפיון ותכנון מלא");
+  });
+});
+
+/*
+ * The switcher used to render only under `isProjectRoute`, so on the overview — the
+ * screen the console opens on — a phone had no route to a project at all, and everything
+ * behind one (invitations, documents, payments) was unreachable.
+ */
+describe("AdminNav project access from anywhere", () => {
+  beforeEach(() => {
+    navigation.pathname = "/admin";
+  });
+
+  it("offers the project switcher on a non-project screen", async () => {
+    render(
+      <AdminNav
+        unreadCount={0}
+        projects={[{ id: "project-1", name: "Lumin", stage: "delivery" }]}
+      />
+    );
+
+    const trigger = screen.getByRole("button", { name: /פרויקטים/ });
+    expect(trigger).toBeInTheDocument();
+
+    fireEvent.click(trigger);
+    const drawer = await screen.findByRole("dialog", { name: "בחירת פרויקט" });
+    expect(
+      within(drawer).getByRole("link", { name: "Lumin, פיתוח וביצוע" })
+    ).toBeInTheDocument();
+  });
+
+  it("links straight to a project's access and invitations", async () => {
+    render(
+      <AdminNav
+        unreadCount={0}
+        projects={[{ id: "project-1", name: "Lumin", stage: "delivery" }]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /פרויקטים/ }));
+    const drawer = await screen.findByRole("dialog", { name: "בחירת פרויקט" });
+
+    expect(
+      within(drawer).getByRole("link", { name: "גישה והזמנות — Lumin" })
+    ).toHaveAttribute("href", "/admin/projects/project-1?tab=client");
+  });
+
+  it("keeps every bottom-bar destination reachable", () => {
+    render(<AdminNav unreadCount={0} projects={[]} />);
+
+    const bar = document.querySelector(".admin-mobile-bottom-nav");
+    expect(bar?.querySelectorAll(":scope > a, :scope > button")).toHaveLength(5);
   });
 });

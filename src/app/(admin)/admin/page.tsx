@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminMobileOverview } from "@/features/portal/admin/AdminMobileOverview";
 import { SystemHealthCard } from "@/features/portal/admin/SystemHealthCard";
 import { requireSystemizeOwner } from "@/features/portal/auth/session";
 import { projectStageLabels } from "@/features/portal/project-stage";
@@ -7,7 +8,11 @@ import { countRequiredActions } from "@/features/portal/workflow/pending-actions
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { listOwnerProjects } from "@/server/repositories/portal.repository";
 import { listProjectWorkflows } from "@/server/repositories/workflow.repository";
-import { listProjectDocuments } from "@/server/repositories/document.repository";
+import {
+  listDocumentDecisions,
+  listPlanCommercialSelections,
+  listProjectDocuments,
+} from "@/server/repositories/document.repository";
 import { getSystemHealthSnapshot } from "@/server/repositories/system-health.repository";
 
 export default async function AdminHomePage() {
@@ -18,9 +23,11 @@ export default async function AdminHomePage() {
     getSystemHealthSnapshot(supabase),
   ]);
   const projectIds = projects.map((project) => project.id);
-  const [workflows, documents] = await Promise.all([
+  const [workflows, documents, decisions, selections] = await Promise.all([
     listProjectWorkflows(supabase, projectIds),
     listProjectDocuments(supabase, projectIds),
+    listDocumentDecisions(supabase, projectIds),
+    listPlanCommercialSelections(supabase, projectIds),
   ]);
 
   /*
@@ -32,7 +39,9 @@ export default async function AdminHomePage() {
     projects,
     workflows,
     new Date(),
-    documents
+    documents,
+    decisions,
+    selections
   );
   const waitingOnMe = countRequiredActions(actions, "systemize");
   const waitingOnClients = countRequiredActions(actions, "client");
@@ -75,6 +84,22 @@ export default async function AdminHomePage() {
 
   return (
     <main id="main-content" className="admin-page">
+      <AdminMobileOverview
+        waitingOnMe={waitingOnMe}
+        waitingOnClients={waitingOnClients}
+        actions={actions.filter((action) => action.urgency === "now").map((action) => ({
+          id: action.id,
+          owner: action.owner,
+          companyName: action.companyName,
+          projectName: action.projectName,
+          title: action.title,
+          detail: action.detail,
+          cta: action.cta,
+          actionHref: action.ownerHref,
+          projectHref: `/admin/projects/${action.projectId}`,
+        }))}
+      />
+
       <div className="admin-page-head">
         <div>
           <p className="admin-eyebrow">סקירה</p>
@@ -151,7 +176,7 @@ export default async function AdminHomePage() {
       ) : (
         <section
           id="projects"
-          className="admin-section"
+          className="admin-section admin-desktop-projects"
           aria-labelledby="projects-title"
         >
           <div className="admin-section-head">

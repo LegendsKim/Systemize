@@ -145,17 +145,22 @@ document:
 5. A requested update survives a saved draft: the note stays on screen until the client
    actually re-submits. The client answers it in place and re-submits from wherever they
    are, and the answer reaches the owner beside the questionnaire.
-6. Approval creates a notification for the client and unlocks owner-published meeting
-   slots.
-5. The client may reserve one available slot. Booking is atomic and advances the
-   project to `intro_call_scheduled`. The saved booking then provisions one Zoom
-   meeting and one Google Calendar invitation through a durable outbox. The client sees
-   the date immediately and receives the join link when both providers are ready.
-6. After the owner records the meeting as completed, the owner creates and publishes an
+6. Approval creates a notification for the client and opens the booking calendar.
+7. The client books the meeting themselves, with no times published in advance. The
+   standing availability is Sunday to Thursday between 16:00 and 22:00 Asia/Jerusalem in
+   half-hour steps, and Friday and Saturday at any hour and any minute, from two hours'
+   notice up to one week ahead. A half hour already taken by any project is never offered
+   and cannot be booked. The window, the notice, the horizon and the overlap are decided
+   by `book_discovery_meeting` in the database; the screen only draws what it is told.
+   Booking is atomic and advances the project to `intro_call_scheduled`. The saved
+   booking then provisions one Zoom meeting and one Google Calendar invitation through a
+   durable outbox. The client sees the date immediately and receives the join link when
+   both providers are ready.
+8. After the owner records the meeting as completed, the owner creates and publishes an
    immutable initial-summary version for the client.
-7. Only after that version is published may the owner publish a secure external payment
+9. Only after that version is published may the owner publish a secure external payment
    link for discovery, a future 40% implementation deposit, or the balance.
-8. Payment is authoritative only after the SYSTEMIZE owner records receipt in the MVP.
+10. Payment is authoritative only after the SYSTEMIZE owner records receipt in the MVP.
 
 The intake answers, review notes, meeting records, payment metadata, and notifications
 are project-confidential. Anonymous users and users from other projects have no table
@@ -189,10 +194,31 @@ change may require a prerequisite such as a signature or payment.
 Signing a proposal or contract records agreement but does not by itself approve the
 commercial transition.
 
-For the MVP:
+### 7.1 Client document review
+
+A published document is a question, not an announcement. The client answers it in the
+portal with one of two outcomes, and the commercial step stays shut until they do:
 
 ```text
-contract signed
+owner publishes version N
+→ client approves            → the payment step opens for that client
+→ client asks for a change   → the note reaches the owner
+                             → owner revises and publishes version N+1
+                             → the client is asked again
+```
+
+A decision references one immutable version and its content hash (§14). Publishing a
+revision therefore does not inherit the previous answer: an approval of superseded text
+approves nothing. A change request carries a required note; an approval carries none, so
+what was agreed to is never ambiguous.
+
+The client may replace their own standing decision on a version until the next version is
+published.
+
+### 7.2 Payment
+
+```text
+document approved by client
 → awaiting payment
 → SYSTEMIZE owner records payment received
 → commercial approval becomes effective
@@ -462,8 +488,8 @@ document records.
   keeps its Gmail address immutable.
 - Protected internal and client shells.
 - Client dashboard with current stage and required actions.
-- Confidential guest intake, owner review, meeting-slot booking, manual payment-link
-  publication, and durable in-app notifications.
+- Confidential guest intake, owner review, self-serve meeting booking, manual
+  payment-link publication, and durable in-app notifications.
 
 ### Slice 2 — documents and commercial flow
 
@@ -494,6 +520,8 @@ The existing public site remains in scope:
 - `/projects/athletetrack`
 - `/projects/finquest`
 - `/projects/guesto`
+- `/projects/solq`
+- `/projects/crisis-instinct`
 - `/privacy`
 - `/terms`
 - `/accessibility`

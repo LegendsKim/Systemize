@@ -164,7 +164,7 @@ test("admin settings consolidate health, integrations, notifications and Push", 
     await expect(page.locator(".admin-system-health")).toBeVisible();
     await expect(page.locator(".admin-integration-status")).toBeVisible();
     await expect(page.locator("#settings-notifications-title")).toBeVisible();
-    await expect(page.locator('a[href="/admin/settings"]')).toHaveAttribute(
+    await expect(page.locator('.admin-nav-desktop a[href="/admin/settings"]')).toHaveAttribute(
       "aria-current",
       "page"
     );

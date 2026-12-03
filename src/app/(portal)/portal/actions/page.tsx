@@ -8,16 +8,22 @@ import {
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { listClientProjects } from "@/server/repositories/portal.repository";
 import { listProjectWorkflows } from "@/server/repositories/workflow.repository";
-import { listProjectDocuments } from "@/server/repositories/document.repository";
+import {
+  listDocumentDecisions,
+  listPlanCommercialSelections,
+  listProjectDocuments,
+} from "@/server/repositories/document.repository";
 
 export default async function PortalActionsPage() {
   const identity = await requirePortalIdentity();
   const supabase = await createServerSupabaseClient();
   const projects = await listClientProjects(supabase, identity.userId);
   const projectIds = projects.map((project) => project.id);
-  const [workflows, documents] = await Promise.all([
+  const [workflows, documents, decisions, selections] = await Promise.all([
     listProjectWorkflows(supabase, projectIds),
     listProjectDocuments(supabase, projectIds),
+    listDocumentDecisions(supabase, projectIds),
+    listPlanCommercialSelections(supabase, projectIds),
   ]);
 
   /*
@@ -29,7 +35,9 @@ export default async function PortalActionsPage() {
     projects,
     workflows,
     new Date(),
-    documents
+    documents,
+    decisions,
+    selections
   );
   const clientActions = actionsFor(actions, "client");
   const requiredNow = clientActions.filter((action) => action.urgency === "now");

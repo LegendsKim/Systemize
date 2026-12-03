@@ -29,6 +29,11 @@ const editor = {
   supportPlans: [
     { name: "שוטף", coverage: "בדיקות, עדכונים ותיקונים.", responseTime: "יום עסקים", monthlyPriceIls: "1500" },
   ],
+  paymentMilestones: [
+    { label: "Approval deposit", percentage: 40 },
+    { label: "Core delivery", percentage: 40 },
+    { label: "Go live", percentage: 20 },
+  ],
   smallFeatureFromIls: "1200",
   largeFeatureFromIls: "6000",
   hourlyRateIls: "350",

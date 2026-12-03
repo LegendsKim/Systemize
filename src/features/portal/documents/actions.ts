@@ -285,6 +285,10 @@ export async function publishDocumentVersion(
   schedulePushOutboxDrain();
   revalidatePath(`/admin/projects/${parsed.data.projectId}`);
   revalidatePath(`/portal/projects/${parsed.data.projectId}`);
+  // The home screen derives "what is waiting for you" from the published document, so it
+  // is exactly the screen that has to stop showing the previous answer.
+  revalidatePath("/portal");
+  revalidatePath("/portal/actions");
   revalidatePath("/portal/documents");
   revalidatePath("/portal/notifications");
   redirect(

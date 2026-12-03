@@ -102,19 +102,32 @@ export const intakeReviewSchema = z.object({
   idempotencyKey: z.string().uuid(),
 });
 
-export const meetingSlotSchema = z
-  .object({
+/**
+ * Two ways to name the same meeting, kept apart on purpose.
+ *
+ * A weekday slot is chosen from a list the server drew, so it arrives as the instant the
+ * server put there. An open Friday or Saturday is typed by hand, so it arrives as a date
+ * and a wall-clock time and has to be resolved against Asia/Jerusalem before it means
+ * anything. Accepting either shape in one loose object would let a typed time skip the
+ * conversion and be read as UTC — an off-by-three-hours meeting nobody asked for.
+ */
+export const meetingBookingSchema = z.discriminatedUnion("mode", [
+  z.object({
+    mode: z.literal("slot"),
     projectId: projectWorkflowIdSchema,
-    startsAt: z.iso.datetime({ offset: true }),
-    endsAt: z.iso.datetime({ offset: true }),
+    startsAt: z.iso.datetime(),
     idempotencyKey: z.string().uuid(),
-  })
-  .refine(
-    (value) => new Date(value.endsAt).getTime() > new Date(value.startsAt).getTime(),
-    { message: "שעת הסיום חייבת להיות אחרי שעת ההתחלה." }
-  );
+  }),
+  z.object({
+    mode: z.literal("time"),
+    projectId: projectWorkflowIdSchema,
+    localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "יש לבחור תאריך."),
+    localTime: z.string().regex(/^\d{2}:\d{2}$/, "יש לבחור שעה."),
+    idempotencyKey: z.string().uuid(),
+  }),
+]);
 
-export const meetingBookingSchema = z.object({
+export const meetingCompletionSchema = z.object({
   projectId: projectWorkflowIdSchema,
   slotId: z.string().uuid(),
   idempotencyKey: z.string().uuid(),

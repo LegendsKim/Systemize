@@ -45,6 +45,26 @@ export default async function AdminLayout({
   return (
     <div className="admin-app">
       <PwaRegistration />
+      <header className="admin-mobile-header">
+        <Link href="/admin" className="admin-mobile-brand" aria-label="SYSTEMIZE, סקירה">
+          <SystemizeLockup />
+          <span className="admin-rail-chip">ניהול</span>
+        </Link>
+        <details className="admin-mobile-account-menu">
+          <summary aria-label={`פתיחת תפריט החשבון של ${identity.fullName}`}>
+            <span className="admin-account-avatar" aria-hidden="true">
+              {identity.fullName.trim().charAt(0)}
+            </span>
+          </summary>
+          <div className="admin-mobile-account-popover">
+            {account}
+            <Link href="/admin/settings" className="admin-mobile-account-link">
+              הגדרות
+            </Link>
+            {signOutButton}
+          </div>
+        </details>
+      </header>
       {/* The rail is a vertical workspace on desktop. On mobile its navigation opens as
           a categorized drawer, so destinations and project names never disappear inside
           a horizontal scroller. */}

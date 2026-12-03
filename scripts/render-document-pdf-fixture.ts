@@ -1,7 +1,9 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type {
   IntroductoryDocumentVersionSnapshot,
+  DocumentSignatureSnapshot,
+  PlanCommercialSelectionSnapshot,
   SystemPlanDocumentVersionSnapshot,
 } from "@/server/repositories/document.repository";
 import { renderIntroductorySummaryPdf } from "@/features/portal/documents/introductory-summary-pdf";
@@ -10,6 +12,7 @@ import { renderSystemPlanPdf } from "@/features/portal/documents/system-plan-pdf
 const outputDirectory = path.join(process.cwd(), "tmp", "pdfs");
 const outputPath = path.join(outputDirectory, "introductory-summary.pdf");
 const systemPlanOutputPath = path.join(outputDirectory, "system-plan.pdf");
+const signedSystemPlanOutputPath = path.join(outputDirectory, "system-plan-signed.pdf");
 
 const version: IntroductoryDocumentVersionSnapshot = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -178,9 +181,45 @@ const systemPlanVersion: SystemPlanDocumentVersionSnapshot = {
 
 async function main() {
   await mkdir(outputDirectory, { recursive: true });
+  const signaturePng = await readFile(path.join(process.cwd(), "public", "pwa", "icon-192.png"));
+  const signature: DocumentSignatureSnapshot = {
+    id: "66666666-6666-4666-8666-666666666666",
+    versionId: systemPlanVersion.id,
+    projectId: systemPlanVersion.projectId,
+    signerName: "ישראל ישראלי",
+    signerEmail: "israel@example.com",
+    signatureDataUrl: `data:image/png;base64,${signaturePng.toString("base64")}`,
+    signatureSha256: "1".repeat(64),
+    documentTitle: systemPlanVersion.content.title,
+    documentVersion: systemPlanVersion.versionNumber,
+    documentContentHash: systemPlanVersion.contentHash,
+    occurredAt: "2026-08-02T17:15:00.000Z",
+  };
+  const selection: PlanCommercialSelectionSnapshot = {
+    id: "77777777-7777-4777-8777-777777777777",
+    versionId: systemPlanVersion.id,
+    projectId: systemPlanVersion.projectId,
+    developmentOptionIndex: 1,
+    developmentOption: systemPlanVersion.content.developmentOptions[1] ?? {},
+    developmentPriceAgorot: 6_400_000,
+    supportDecision: "selected",
+    supportOptionIndex: 0,
+    supportOption: systemPlanVersion.content.supportPlans[0] ?? null,
+    selectedAt: signature.occurredAt,
+    supportPayment: null,
+    installments: [
+      { index: 0, label: "Approval deposit", percentage: 40, amountAgorot: 2_560_000, status: "paid", paymentRequestId: "88888888-8888-4888-8888-888888888888" },
+      { index: 1, label: "Core delivery", percentage: 40, amountAgorot: 2_560_000, status: "not_requested", paymentRequestId: null },
+      { index: 2, label: "Go live", percentage: 20, amountAgorot: 1_280_000, status: "not_requested", paymentRequestId: null },
+    ],
+  };
   await writeFile(outputPath, await renderIntroductorySummaryPdf(version));
   await writeFile(systemPlanOutputPath, await renderSystemPlanPdf(systemPlanVersion));
-  process.stdout.write(`${outputPath}\n${systemPlanOutputPath}\n`);
+  await writeFile(
+    signedSystemPlanOutputPath,
+    await renderSystemPlanPdf(systemPlanVersion, signature, selection)
+  );
+  process.stdout.write(`${outputPath}\n${systemPlanOutputPath}\n${signedSystemPlanOutputPath}\n`);
 }
 
 void main();

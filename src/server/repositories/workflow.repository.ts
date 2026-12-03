@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { BusyWindow } from "@/features/portal/workflow/meeting-availability";
 import type { Database } from "@/lib/supabase/types";
 
 type ClientIntake =
@@ -93,6 +94,29 @@ export async function getProjectWorkflow(
     meetingIntegrations: integrationsResult.data,
     payments: paymentsResult.data,
   };
+}
+
+/**
+ * Everything already committed on the SYSTEMIZE calendar, as bare ranges.
+ *
+ * Not read from `meeting_slots` directly: RLS scopes that table to the caller's own
+ * project, and a booking calendar that only avoids your own meetings would hand out a
+ * time we are already in. The RPC answers across projects and returns no identity.
+ */
+export async function listMeetingBusyWindows(
+  supabase: SupabaseClient<Database>,
+  projectId: string
+): Promise<readonly BusyWindow[]> {
+  const { data, error } = await supabase.rpc("list_meeting_busy_windows", {
+    p_project_id: projectId,
+  });
+  if (error) {
+    throw new Error("Unable to load meeting availability");
+  }
+  return (data ?? []).map((window) => ({
+    startsAt: window.starts_at,
+    endsAt: window.ends_at,
+  }));
 }
 
 /**

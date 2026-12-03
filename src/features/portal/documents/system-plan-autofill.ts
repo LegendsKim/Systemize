@@ -66,6 +66,11 @@ export function buildSystemPlanPrompt(context: {
     hourlyRateIls: "",
     changePricingNotes: "",
     paymentTerms: "",
+    paymentMilestones: [
+      { label: "מקדמה עם אישור התוכנית", percentage: 40 },
+      { label: "השלמת פיתוח הליבה", percentage: 40 },
+      { label: "מסירה ועלייה לאוויר", percentage: 20 },
+    ],
     exclusions: "",
     clientResponsibilities: "",
     assumptionsAndRisks: "",

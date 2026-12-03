@@ -3,6 +3,7 @@ import {
   isCurrentPortalRoute,
   portalNavItems,
   portalSecondaryNavItems,
+  resolvePortalNavHref,
 } from "../portal-nav-state";
 
 /** The tab that would be highlighted on a given screen, by label. */
@@ -21,8 +22,10 @@ describe("isCurrentPortalRoute", () => {
       "/portal/documents/2f9c1f28-0000-4000-8000-000000000000",
       "/portal/notifications",
       "/portal/settings",
+      "/portal/projects",
       "/portal/projects/2f9c1f28-0000-4000-8000-000000000000",
       "/portal/projects/2f9c1f28-0000-4000-8000-000000000000/discovery",
+      "/portal/projects/2f9c1f28-0000-4000-8000-000000000000/updates",
     ];
 
     for (const screen of screens) {
@@ -34,9 +37,17 @@ describe("isCurrentPortalRoute", () => {
     expect(activeLabels("/portal")).toEqual(["בית"]);
     expect(activeLabels("/portal/actions")).toEqual(["פעולות"]);
     expect(activeLabels("/portal/documents")).toEqual(["מסמכים"]);
-    expect(activeLabels("/portal/notifications")).toEqual(["עדכונים"]);
+    expect(activeLabels("/portal/notifications")).toEqual(["עוד"]);
+    expect(activeLabels("/portal/settings")).toEqual(["עוד"]);
     expect(
       activeLabels("/portal/projects/2f9c1f28-0000-4000-8000-000000000000")
+    ).toEqual(["פרויקט"]);
+  });
+
+  it("keeps build updates inside the project destination", () => {
+    // PRODUCT §12: updates are a segment of "פרויקט", never a tab of their own.
+    expect(
+      activeLabels("/portal/projects/2f9c1f28-0000-4000-8000-000000000000/updates")
     ).toEqual(["פרויקט"]);
   });
 
@@ -64,13 +75,13 @@ describe("isCurrentPortalRoute", () => {
 });
 
 describe("portal navigation", () => {
-  it("offers the five destinations the mobile bar is specified to carry", () => {
+  it("offers the five destinations required by PRODUCT §12", () => {
     expect(portalNavItems.map((item) => item.label)).toEqual([
       "בית",
       "פרויקט",
       "פעולות",
       "מסמכים",
-      "עדכונים",
+      "עוד",
     ]);
   });
 
@@ -85,5 +96,26 @@ describe("portal navigation", () => {
         (item) => "primary" in (item as unknown as Record<string, unknown>)
       )
     ).toHaveLength(0);
+  });
+});
+
+describe("resolvePortalNavHref", () => {
+  const projectItem = portalNavItems.find((item) => item.label === "פרויקט");
+  const homeItem = portalNavItems.find((item) => item.label === "בית");
+
+  it("sends the project tab straight to the client's own project", () => {
+    expect(
+      resolvePortalNavHref(projectItem!, "2f9c1f28-0000-4000-8000-000000000000")
+    ).toBe("/portal/projects/2f9c1f28-0000-4000-8000-000000000000");
+  });
+
+  it("falls back to the index when no project is known yet", () => {
+    expect(resolvePortalNavHref(projectItem!, null)).toBe("/portal/projects");
+  });
+
+  it("leaves every other destination alone", () => {
+    expect(
+      resolvePortalNavHref(homeItem!, "2f9c1f28-0000-4000-8000-000000000000")
+    ).toBe("/portal");
   });
 });

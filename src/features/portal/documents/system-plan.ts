@@ -54,6 +54,11 @@ const editorSupportSchema = z.object({
   monthlyPriceIls: moneyInput("מחיר התמיכה החודשי"),
 });
 
+const editorPaymentMilestoneSchema = z.object({
+  label: text("שם אבן התשלום", 120),
+  percentage: z.coerce.number().int().min(1).max(100),
+});
+
 export const systemPlanEditorSchema = z
   .object({
     title: text("כותרת המסמך", 180),
@@ -81,6 +86,7 @@ export const systemPlanEditorSchema = z
     exclusions: text("מה אינו כלול"),
     warranty: text("אחריות לאחר מסירה", 1_500),
     paymentTerms: text("תנאי תשלום", 1_500),
+    paymentMilestones: z.array(editorPaymentMilestoneSchema).min(1).max(8),
 
     /* The technical appendix. Optional on purpose: these answer an engineer's questions,
        not the client's, so they belong at the back and only when they say something. */
@@ -102,6 +108,17 @@ export const systemPlanEditorSchema = z
         code: "custom",
         path: ["developmentOptions"],
         message: "יש לסמן חלופת פיתוח מומלצת אחת בדיוק.",
+      });
+    }
+    const totalPercentage = value.paymentMilestones.reduce(
+      (sum, milestone) => sum + milestone.percentage,
+      0
+    );
+    if (totalPercentage !== 100) {
+      context.addIssue({
+        code: "custom",
+        path: ["paymentMilestones"],
+        message: "אחוזי אבני התשלום חייבים להסתכם ב־100%.",
       });
     }
   });
@@ -173,6 +190,12 @@ export const systemPlanContentSchema = z.object({
   exclusions: text("מה אינו כלול"),
   warranty: text("אחריות לאחר מסירה", 1_500),
   paymentTerms: text("תנאי תשלום", 1_500),
+  paymentMilestones: z.array(
+    z.object({
+      label: text("שם אבן התשלום", 120),
+      percentage: z.number().int().min(1).max(100),
+    })
+  ).min(1).max(8).optional(),
   thirdPartyCosts: optionalText("עלויות צד שלישי"),
   preparedAt: z.string().datetime(),
   validUntil: z.string().datetime(),
@@ -181,6 +204,16 @@ export const systemPlanContentSchema = z.object({
 export type SystemPlanEditorValues = z.output<typeof systemPlanEditorSchema>;
 export type SystemPlanContent = z.infer<typeof systemPlanContentSchema>;
 export type SystemPlanOption = SystemPlanContent["developmentOptions"][number];
+
+export const defaultPaymentMilestones = [
+  { label: "מקדמה עם אישור התוכנית", percentage: 40 },
+  { label: "השלמת פיתוח הליבה", percentage: 40 },
+  { label: "מסירה ועלייה לאוויר", percentage: 20 },
+] as const;
+
+export function systemPlanPaymentMilestones(content: SystemPlanContent) {
+  return content.paymentMilestones ?? defaultPaymentMilestones;
+}
 
 /**
  * The option the whole document is priced around.
@@ -271,6 +304,7 @@ export function buildSystemPlanContent(input: {
     exclusions: input.editor.exclusions,
     warranty: input.editor.warranty,
     paymentTerms: input.editor.paymentTerms,
+    paymentMilestones: input.editor.paymentMilestones,
     preparedAt: input.now.toISOString(),
     validUntil: validUntil.toISOString(),
   });
@@ -319,6 +353,7 @@ export function toSystemPlanEditorDefaults(
         : content.exclusions,
       warranty: content.warranty,
       paymentTerms: content.paymentTerms,
+      paymentMilestones: [...systemPlanPaymentMilestones(content)],
       validityDays: Math.max(
         1,
         Math.round(
@@ -367,6 +402,7 @@ export function toSystemPlanEditorDefaults(
     warranty:
       "תיקון תקלות שנגרמו מהמימוש שסופק כלול בתקופת האחריות; שינוי דרישה או התנהגות חדשה מתומחרים בנפרד.",
     paymentTerms: "",
+    paymentMilestones: [...defaultPaymentMilestones],
     validityDays: 14,
   };
 }
