@@ -53,3 +53,9 @@ supabase/.branches/
 .vscode/
 *.swp
 *.swo
+
+# local scratch and design handoff material (kept out of git and deploys)
+/tmp/
+/output/
+/design_handoff_mobile_portal/
+/design_handoff_mobile_portal 2.0/
