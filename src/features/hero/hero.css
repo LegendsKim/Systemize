@@ -1,15 +1,14 @@
 /*
  * Hero, two compositions from one set of markup.
  *
- *   portrait (default)  type and motion: the headline arrives word by word, the four
- *                       stages draw down a vertical track, the wordmark's rings drift
- *                       behind. No artwork is downloaded at all.
+ *   portrait (default)  one centred column: the copy, a window onto the topographic
+ *                       plate with the trail and the four milestones, then the action.
  *
- *   landscape (md+)     the topographic plate, with the trail and the same four
- *                       milestones plotted onto the artwork.
+ *   landscape (md+)     the plate fills the open right, with the trail and the same
+ *                       four milestones plotted onto it, the copy beside it.
  *
- * The landscape half rests on one idea: build a box that has exactly the plate's aspect
- * ratio, then put the image, the SVG trail and the markers inside it. Because that box is
+ * Both rest on one idea: build a box that has exactly the plate's aspect ratio, then put
+ * the image, the SVG trail and the markers inside it. Because that box is
  * shared, a coordinate expressed as a percentage lands on the same point of the artwork
  * at every viewport size, there is not one breakpoint-specific pixel offset in this file.
  *
@@ -37,9 +36,6 @@
  * does not, so the boundary between textured and untextured reads as an edge however well
  * the two tones agree. Running the same survey lines under and past the artwork leaves no
  * boundary to find.
- *
- * On portrait it does a second job, carrying the brand's look with no artwork downloaded
- * at all, 46KB of vector instead of a megabyte of render.
  */
 .hero::before {
   content: "";
@@ -430,282 +426,171 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Milestones, portrait: a vertical track.
+ * Milestones, markers plotted on the artwork.
+ *
+ * Both compositions show the plate, so the markers are styled once here. Only the box
+ * they are positioned in differs: the landscape stage below, or the portrait window
+ * further down. Either way that box has the plate's exact aspect ratio, so the same
+ * percentages land on the same terraces.
  * ------------------------------------------------------------------------ */
 
+/* The wrapper is a box of its own only in portrait. On landscape it steps aside, so the
+   artwork and the markers are positioned against the section. */
+.hero-milestone-map {
+  display: contents;
+}
+
 .hero-milestones {
-  position: relative;
+  position: absolute;
   z-index: 1;
   list-style: none;
-  margin: 2.25rem 0 0;
+  margin: 0;
   padding: 0;
-  inline-size: 100%;
-  max-inline-size: var(--container-content);
-  margin-inline: auto;
-  padding-inline: var(--spacing-page-x);
-  padding-block-end: 3.5rem;
-}
-
-/*
- * The line the stages hang from. It is drawn with `scaleY` from the top rather than by
- * animating height, so it runs on the compositor and never triggers layout.
- */
-.hero-milestones::before {
-  content: "";
-  position: absolute;
-  inset-block: 0.6rem 4rem;
-  inset-inline-start: calc(var(--spacing-page-x) + 0.3125rem);
-  inline-size: 2px;
-  background: linear-gradient(
-    to bottom,
-    var(--color-trail),
-    var(--color-primary) 70%,
-    transparent
-  );
-  transform-origin: top;
-  scale: 1 0;
-  animation: hero-track-draw 1.1s cubic-bezier(0.32, 0, 0.16, 1) 0.8s forwards;
-}
-
-@keyframes hero-track-draw {
-  to {
-    scale: 1 1;
-  }
+  pointer-events: none;
+  /* Same reason as the stage: these coordinates are measured from the artwork's left
+     edge, which does not move when the page direction does. */
+  direction: ltr;
 }
 
 .hero-milestone {
+  position: absolute;
+  inset-inline-start: var(--hero-x);
+  inset-block-start: var(--hero-y);
+  pointer-events: auto;
   opacity: 0;
-  animation: hero-step-in 0.55s cubic-bezier(0.22, 1, 0.36, 1)
-    calc(0.95s + var(--hero-index, 0) * 0.15s) forwards;
+  animation: hero-fade-in 0.5s ease-out var(--hero-marker-delay, 0s) forwards;
 }
 
-.hero-milestone:nth-child(1) {
-  --hero-index: 0;
-}
-.hero-milestone:nth-child(2) {
-  --hero-index: 1;
-}
-.hero-milestone:nth-child(3) {
-  --hero-index: 2;
-}
-.hero-milestone:nth-child(4) {
-  --hero-index: 3;
+/* A pill marks a point the trail runs through, so it is centred on that point. */
+.hero-milestone--node {
+  translate: -50% -50%;
 }
 
-@keyframes hero-step-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* A pin is planted at its point, so the anchor is its tip rather than its centre: the
+   marker is lifted by its full height and the label stacks above it. */
+.hero-milestone--pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  translate: -50% -100%;
 }
 
 .hero-milestone-link {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 0.875rem;
-  align-items: baseline;
-  inline-size: 100%;
-  padding-block: 0.5rem;
-  padding-inline: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 1.75rem;
+  padding-inline: 0.875rem;
+  padding-block: 0.375rem;
   border: 0;
-  background: transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  box-shadow: 0 6px 18px oklch(0.5 0.09 190 / 0.28);
   color: inherit;
   cursor: pointer;
   font: inherit;
-  text-align: start;
+  transition: background-color 0.2s ease;
+  /* The label inside is Hebrew, inside an LTR coordinate layer. */
+  direction: rtl;
 }
 
-/* The dot on the track. A pseudo-element so the marker needs no extra span. */
-.hero-milestone-link::before {
-  content: "";
-  grid-row: 1 / span 2;
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  margin-block-start: 0.3rem;
-  border-radius: 50%;
-  background-color: var(--color-primary);
-  box-shadow: 0 0 0 4px var(--color-surface-0), 0 0 14px oklch(0.63 0.098 190 / 0.5);
+.hero-milestone-link:hover {
+  background-color: var(--color-primary-hover);
 }
 
 .hero-milestone-label {
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--color-text-on-primary);
+  white-space: nowrap;
+}
+
+/* The pill carries the label alone. The summary stays in the document for assistive
+   technology and for search engines. */
+.hero-milestone-summary {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .hero-milestone-number {
   display: none;
 }
 
-.hero-milestone-summary {
-  grid-column: 2;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
+.hero-pin {
+  display: block;
+  order: 2;
+  filter: drop-shadow(0 6px 10px oklch(0.5 0.09 190 / 0.32));
+  animation: hero-pin-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1)
+    var(--hero-marker-delay, 0s) backwards;
 }
 
-.hero-milestone-link:hover .hero-milestone-label {
-  color: var(--color-primary);
-}
-
-.hero-milestone-map {
-  display: contents;
-}
-
-.hero-mobile-route {
-  display: none;
-  fill: none;
-}
-
-/* The pin belongs to the plate, so it is absent from the vertical track. */
-.hero-pin,
+/*
+ * A ripple as the pin lands, echoing the terraced rings of the mound it is planted on.
+ */
 .hero-pin-pulse {
+  display: block;
+  position: absolute;
+  inset-block-end: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 2px solid var(--color-trail);
+  border-radius: 50%;
+  translate: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: hero-pin-ripple 2.8s ease-out calc(var(--hero-marker-delay, 0s) + 0.45s)
+    infinite;
+}
+
+.hero-pin-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: inherit;
+  border-radius: inherit;
+  animation: hero-pin-ripple 2.8s ease-out 1.4s infinite;
+}
+
+/* Portrait only. */
+.hero-cta-arrow,
+.hero-scroll-cue {
   display: none;
 }
 
 /* ---------------------------------------------------------------------------
- * Milestones, landscape: markers plotted on the artwork.
+ * Landscape: the copy and the plate side by side.
  * ------------------------------------------------------------------------ */
 
 @media (min-width: 48rem) and (min-aspect-ratio: 1 / 1) {
+  /* The artwork and the markers live inside the copy in the document, so nothing
+     between them and the section may be a containing block: they are positioned
+     against `.hero`, exactly as if they were its children. */
+  .hero-content {
+    position: static;
+  }
+
+  /* The copy still has to paint above the artwork's faded edge it slightly overlaps. */
+  .hero-copy > :not(.hero-milestone-map) {
+    position: relative;
+    z-index: 1;
+  }
+
   /* The list becomes a layer the exact size of the stage, so the same percentages that
      drive the SVG place the markers. */
   .hero-milestones {
-    position: absolute;
-    margin: 0;
-    padding: 0;
-    max-inline-size: none;
-    pointer-events: none;
-    /* Exactly the stage's box, from the same shared variables. */
     inline-size: var(--hero-stage-w);
     block-size: var(--hero-stage-h);
     inset-block: 0;
     inset-inline-end: 0;
     inset-inline-start: auto;
     margin-block: auto;
-    /* Same reason as the stage: these coordinates are measured from the artwork's left
-       edge, which does not move when the page direction does. */
-    direction: ltr;
-  }
-
-  .hero-milestones::before {
-    display: none;
-  }
-
-  .hero-milestone {
-    position: absolute;
-    inset-inline-start: var(--hero-x);
-    inset-block-start: var(--hero-y);
-    pointer-events: auto;
-    animation: hero-fade-in 0.5s ease-out var(--hero-marker-delay, 0s) forwards;
-  }
-
-  /* A pill marks a point the trail runs through, so it is centred on that point. */
-  .hero-milestone--node {
-    translate: -50% -50%;
-  }
-
-  /* A pin is planted at its point, so the anchor is its tip rather than its centre: the
-     marker is lifted by its full height and the label stacks above it. */
-  .hero-milestone--pin {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.375rem;
-    translate: -50% -100%;
-  }
-
-  .hero-milestone-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: 2.75rem;
-    min-block-size: 1.75rem;
-    padding-inline: 0.875rem;
-    padding-block: 0.375rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-primary);
-    box-shadow: 0 6px 18px oklch(0.5 0.09 190 / 0.28);
-    transition: background-color 0.2s ease;
-    /* The label inside is Hebrew, inside an LTR coordinate layer. */
-    direction: rtl;
-  }
-
-  .hero-milestone-link::before {
-    display: none;
-  }
-
-  .hero-milestone-link:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  .hero-milestone-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-text-on-primary);
-    white-space: nowrap;
-  }
-
-  .hero-milestone-link:hover .hero-milestone-label {
-    color: var(--color-text-on-primary);
-  }
-
-  /* The summary belongs to the vertical track; on the plate the pill carries the label
-     alone. It stays in the document for assistive technology and for search engines. */
-  .hero-milestone-summary {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .hero-milestone-number {
-    display: none;
-  }
-
-  .hero-pin {
-    display: block;
-    order: 2;
-    filter: drop-shadow(0 6px 10px oklch(0.5 0.09 190 / 0.32));
-    animation: hero-pin-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1)
-      var(--hero-marker-delay, 0s) backwards;
-  }
-
-  /*
-   * A single ripple as the pin lands, echoing the terraced rings of the mound it is
-   * planted on. It runs once rather than looping: a permanent pulse in a hero reads as a
-   * notification badge and competes with the call to action.
-   */
-  .hero-pin-pulse {
-    display: block;
-    position: absolute;
-    inset-block-end: 0;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    border: 2px solid var(--color-trail);
-    border-radius: 50%;
-    translate: 0 50%;
-    opacity: 0;
-    pointer-events: none;
-    animation: hero-pin-ripple 2.8s ease-out calc(var(--hero-marker-delay, 0s) + 0.45s)
-      infinite;
-  }
-
-  .hero-pin-pulse::after {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border: inherit;
-    border-radius: inherit;
-    animation: hero-pin-ripple 2.8s ease-out 1.4s infinite;
   }
 }
 
@@ -736,22 +621,22 @@
 /*
  * Portrait composition.
  *
- * The process becomes a compact map. A single route draws through all four stages and
- * wakes each stop as it arrives. The motion runs once, at a deliberate reading pace.
+ * The copy, then a window onto the same plate with the trail and the milestones, then
+ * the call to action, all centred in one column. The window is cropped to the part of
+ * the artwork that carries the story, so on a phone the terraces and the dashboard read
+ * at a useful size instead of shrinking to a strip.
+ *
+ * The query is the complement of the landscape one, plus short landscape phones, which
+ * keep this column but drop the artwork (see "Short viewports").
  */
 @media (max-width: 47.99rem), (max-aspect-ratio: 1 / 1),
   (max-height: 34rem) and (max-width: 75rem) {
   .hero {
     min-block-size: auto;
-    padding-block-end: 2rem;
+    padding-block-end: 1.5rem;
   }
 
-  .hero-stage {
-    display: none;
-  }
-
-  /* The glow used to sit at 15rem, centred on the ring that is no longer there. It now
-     sits behind the headline, which is what the eye actually lands on first. */
+  /* A soft glow behind the headline, which is what the eye lands on first. */
   .hero::after {
     content: "";
     position: absolute;
@@ -778,17 +663,31 @@
   .hero-copy {
     max-inline-size: 38rem;
     margin-inline: auto;
+    text-align: center;
     animation: hero-mobile-settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .hero-eyebrow,
   .hero-word,
   .hero-lead,
-  .hero-actions,
-  .hero-milestone {
+  .hero-actions {
     opacity: 1;
     animation: none;
     transform: none;
+  }
+
+  /* Ruled on both sides, framing the line in the centred column. */
+  .hero-eyebrow {
+    justify-content: center;
+  }
+
+  .hero-eyebrow::after {
+    content: "";
+    display: block;
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 1px;
+    background-color: var(--color-primary);
   }
 
   .hero-word {
@@ -797,263 +696,147 @@
 
   .hero-heading {
     margin-block-start: 1rem;
-    font-size: clamp(1.875rem, 7vw, 2.5rem);
-    line-height: 1.12;
+    font-size: clamp(1.875rem, 8vw, 2.5rem);
+    line-height: 1.15;
   }
 
   .hero-word--accent {
-    position: relative;
     color: var(--color-primary);
-    filter: drop-shadow(0 0.35rem 0.8rem oklch(0.55 0.098 190 / 0.16));
+  }
+
+  /* A hand-drawn stroke under "סביב", the word the whole promise turns on. */
+  .hero-word--mark {
+    position: relative;
+  }
+
+  .hero-word--mark::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.02em;
+    inset-block-end: -0.14em;
+    block-size: 0.24em;
+    border-block-end: 0.075em solid var(--color-primary);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    pointer-events: none;
   }
 
   .hero-lead {
     margin-block-start: 1.25rem;
-    padding-block-start: 1.25rem;
-    line-height: 1.7;
+    padding-block-start: 0;
+    border-block-start: 0;
+    line-height: 1.65;
   }
 
-  .hero-actions {
-    margin-block-start: 1.5rem;
+  .hero-lead-question {
+    color: var(--color-text-secondary);
   }
 
-  /* One primary action on a phone. Two controls of equal weight split intent, and this
-     one asked to "see how it works" — which is what scrolling does for free, and what
-     the track directly below already shows. Demoted to a link so it stays available to
-     anyone who wants it without competing for the thumb. */
-  .hero-cta-secondary {
-    justify-content: start;
-    padding-inline: 0.15rem;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--color-primary-focus);
-    font-size: 0.92rem;
-    text-decoration: underline;
-    text-decoration-color: oklch(0.55 0.098 190 / 0.4);
-    text-underline-offset: 0.28em;
+  /* The window below shows the process, so the sentence describing it is not repeated
+     on the screen size where height is scarcest. */
+  .hero-lead-invitation {
+    display: none;
   }
 
   .hero-rings {
     display: none;
   }
 
-  /* --- The resolve track --------------------------------------------------
+  /* --- The window onto the plate --------------------------------------------
    *
-   * What was here was a closed circle with the four stages on its diagonals. Three
-   * things were wrong with it, and this replaces all three:
+   * The box has the crop's aspect ratio. Inside it, the stage and the marker layer take
+   * the whole plate's size and are shifted so that the crop's corner sits at the box's
+   * corner: the box is a window and the plate slides behind it. Every number comes from
+   * `portraitCrop` in `hero-geometry.ts`, set on this element as custom properties.
    *
-   *   1. A loop means "cycles, no beginning, no end". The promise is the opposite —
-   *      four stages and a finished system — so the shape argued against the copy,
-   *      and against the one fear a buyer brings to bespoke software.
-   *   2. Four nodes on a ring give the eye no entry point, so the numbers had to do
-   *      the work the layout should do. Top-to-bottom needs no numbering to be read.
-   *   3. It was 22rem square with an empty middle, sitting *below* the buttons. A
-   *      third of the hero's height went to air, on the one screen size where
-   *      vertical space is the scarcest thing there is.
-   *
-   * The segments between nodes are drawn by CSS on each item rather than by the SVG,
-   * so the track follows the text however it wraps and at whatever font size. The SVG
-   * owns only the tangle at the top. Its `--hero-node-size` and the segment's offset
-   * are derived from one value, so the line and the circles cannot drift apart.
+   * It bleeds across the page gutter, so the terrain runs to the screen edges the way
+   * it runs off the edges of the landscape composition.
    */
-
   .hero-milestone-map {
-    --hero-node-size: 3rem;
-
-    display: flex;
-    position: relative;
-    z-index: 1;
-    flex-direction: column;
-    /* The map is a sibling of `.hero-content`, so it gets no page gutter of its own.
-       Without subtracting it here the node column sits flush against the viewport and
-       the 6px halo around each circle is clipped off-screen. */
-    inline-size: min(calc(100% - (var(--spacing-page-x) * 2)), 26rem);
-    margin: 1.5rem auto 0;
-    animation: hero-mobile-settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-  }
-
-  .hero-mobile-route {
     display: block;
-    align-self: start;
-    inline-size: 12rem;
-    block-size: 5.5rem;
-    pointer-events: none;
-  }
-
-  .hero-mobile-route-base,
-  .hero-mobile-route-progress {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .hero-mobile-route-base {
-    stroke: oklch(0.55 0.098 190 / 0.16);
-    stroke-width: 2;
-  }
-
-  .hero-mobile-route-progress {
-    stroke: var(--color-primary);
-    stroke-width: 2.5;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    filter: drop-shadow(0 0 0.4rem oklch(0.63 0.12 190 / 0.3));
-    animation: hero-mobile-route-draw 1.7s cubic-bezier(0.5, 0, 0.3, 1) 0.2s forwards;
-  }
-
-  .hero-milestones {
-    display: flex;
-    position: static;
-    flex-direction: column;
-    direction: rtl;
-    inset: auto;
-    max-inline-size: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .hero-milestones::before {
-    display: none;
-  }
-
-  .hero-milestone {
     position: relative;
     z-index: 1;
-    inset: auto;
-    translate: none;
-    padding-block-end: 1.15rem;
-  }
-
-  .hero-milestone:last-child {
-    padding-block-end: 0;
-  }
-
-  /* The segment down to the next node. It starts where this node ends and stops at the
-     next node's top edge, so the track is continuous without ever being measured. */
-  .hero-milestone:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block: var(--hero-node-size) 0;
-    inset-inline-start: calc((var(--hero-node-size) / 2) - 1px);
-    inline-size: 2px;
-    background: linear-gradient(
-      to bottom,
-      var(--color-primary),
-      oklch(0.55 0.098 190 / 0.45)
-    );
-    animation: hero-mobile-settle 0.4s ease-out var(--hero-node-delay) both;
-  }
-
-  .hero-milestone:nth-child(1) {
-    --hero-node-delay: 1.5s;
-  }
-
-  .hero-milestone:nth-child(2) {
-    --hero-node-delay: 1.75s;
-  }
-
-  .hero-milestone:nth-child(3) {
-    --hero-node-delay: 2s;
-  }
-
-  .hero-milestone:nth-child(4) {
-    --hero-node-delay: 2.25s;
-  }
-
-  /* The whole row is the control, so the target is the full width of the track and
-     never the 3rem circle alone. */
-  .hero-milestone-link {
-    display: grid;
-    grid-template-columns: var(--hero-node-size) 1fr;
-    align-items: start;
-    gap: 0.15rem 0.9rem;
-    inline-size: 100%;
-    min-block-size: var(--hero-node-size);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-lg);
-    background: transparent;
-    box-shadow: none;
-    text-align: start;
-    transition: transform 0.18s ease;
-  }
-
-  .hero-milestone-link:hover {
-    background: transparent;
-  }
-
-  .hero-milestone-link:hover .hero-milestone-number,
-  .hero-milestone-link:focus-visible .hero-milestone-number {
-    scale: 1.035;
-    box-shadow: 0 0 0 4px oklch(0.72 0.13 189 / 0.09),
-      0 7px 18px oklch(0.55 0.098 190 / 0.16);
-  }
-
-  .hero-milestone-link:active {
-    transform: scale(0.985);
-  }
-
-  .hero-milestone-link::before {
-    display: none;
-  }
-
-  .hero-milestone-number {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    display: grid;
-    place-items: center;
-    inline-size: var(--hero-node-size);
-    block-size: var(--hero-node-size);
-    border: 1px solid var(--color-primary);
-    border-radius: 50%;
-    background: var(--color-surface-0);
-    color: var(--color-primary-focus);
     direction: ltr;
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    box-shadow: 0 0 0 4px oklch(0.72 0.13 189 / 0.07);
-    animation: hero-mobile-node-on 0.55s cubic-bezier(0.22, 1, 0.36, 1)
-      var(--hero-node-delay) both;
-    transition: scale 0.18s ease, box-shadow 0.18s ease;
+    aspect-ratio: var(--hero-crop-w) / var(--hero-crop-h);
+    margin-block: 1.25rem 0;
+    margin-inline: calc(var(--spacing-page-x) * -1);
+    overflow: clip;
+    /* The crop cuts through the artwork, so its top and bottom edges are dissolved into
+       the contour field, the same way the plate's own edges are. */
+    mask-image: linear-gradient(to bottom, transparent 0, black 9%, black 90%, transparent 100%);
+  }
+
+  .hero-stage,
+  .hero-milestones {
+    display: block;
+    position: absolute;
+    inline-size: calc(100% * var(--hero-plate-w) / var(--hero-crop-w));
+    block-size: calc(100% * var(--hero-plate-h) / var(--hero-crop-h));
+    inset-inline-start: calc(-100% * var(--hero-crop-x) / var(--hero-crop-w));
+    inset-block-start: calc(-100% * var(--hero-crop-y) / var(--hero-crop-h));
+    margin: 0;
+  }
+
+  /* The plate is drawn at about half its landscape size here, and the trail's strokes
+     are in plate units, so they are thickened to read as the same line. */
+  .hero-trail-line {
+    stroke-width: 13;
+  }
+
+  .hero-trail-glow {
+    stroke-width: 34;
+  }
+
+  .hero-milestone-link {
+    min-block-size: 1.75rem;
+    padding-inline: 0.8rem;
+    padding-block: 0.3rem;
   }
 
   .hero-milestone-label {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--color-text-primary);
-    font-size: 1.02rem;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: normal;
+    font-size: 0.8125rem;
   }
 
-  /* Visible, and this is the point of the whole rearrangement: on the ring there was no
-     room for it, so a visitor learned nothing without opening a modal first. Now every
-     stage states what it is before anything is tapped, and the dialog is depth rather
-     than the only way in. */
-  .hero-milestone-summary {
-    grid-column: 2;
-    grid-row: 2;
+  .hero-pin {
+    inline-size: 1.4rem;
+    block-size: auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+    margin-block-start: 1.25rem;
+  }
+
+  .hero-cta {
+    flex: 0 1 auto;
+    gap: 0.6rem;
+    inline-size: min(100%, 22rem);
+    min-block-size: 3.25rem;
+    font-size: 1rem;
+  }
+
+  /* Points the way forward, which in a right-to-left page is to the left. */
+  .hero-cta-arrow {
     display: block;
-    color: var(--color-text-secondary);
-    font-size: 0.88rem;
-    line-height: 1.45;
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
   }
 
-  .hero-pin,
-  .hero-pin-pulse {
-    display: none;
+  .hero-scroll-cue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin: 0.5rem auto 0;
+    color: var(--color-primary);
+    opacity: 0.75;
+    animation: hero-cue-bob 2.4s ease-in-out 2s infinite;
+  }
+
+  .hero-scroll-cue svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
   }
 }
 
@@ -1081,37 +864,18 @@
   }
 }
 
-@keyframes hero-mobile-route-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes hero-mobile-node-on {
-  0% {
-    scale: 0.78;
-    background: var(--color-surface-0);
-    color: var(--color-primary-focus);
-    opacity: 0.72;
-  }
-
-  65% {
-    scale: 1.12;
-  }
-
+@keyframes hero-cue-bob {
+  0%,
   100% {
-    scale: 1;
-    background: var(--color-primary);
-    color: var(--color-text-on-primary);
-    opacity: 1;
-    box-shadow: 0 0 0 4px oklch(0.72 0.13 189 / 0.08),
-      0 7px 18px oklch(0.55 0.098 190 / 0.15);
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(0.3rem);
   }
 }
 
-/* Narrowest phones. The track is a column now, so it needs a smaller node and tighter
-   type rather than a smaller square — nothing here reduces the row's tap target, which
-   stays the full width of the track. */
+/* Narrowest phones. */
 @media (max-width: 23rem) {
   .hero-content {
     padding-inline: 0.875rem;
@@ -1121,31 +885,16 @@
     font-size: clamp(1.7rem, 8.5vw, 1.95rem);
   }
 
-  .hero-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .hero-cta,
-  .hero-cta-secondary {
-    inline-size: 100%;
-  }
-
   .hero-milestone-map {
-    --hero-node-size: 2.6rem;
+    margin-inline: -0.875rem;
   }
 
-  .hero-mobile-route {
-    inline-size: 10rem;
-    block-size: 4.5rem;
+  .hero-milestone-link {
+    padding-inline: 0.6rem;
   }
 
   .hero-milestone-label {
-    font-size: 0.95rem;
-  }
-
-  .hero-milestone-summary {
-    font-size: 0.83rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -1345,9 +1094,8 @@
 /* ---------------------------------------------------------------------------
  * Short viewports.
  *
- * Height, not width, is what strains this hero: the copy and the track compete for the
- * same vertical space. Last in the file so these override the rules above at equal
- * specificity.
+ * Height, not width, is what strains this hero. Last in the file so these override the
+ * rules above at equal specificity.
  * ------------------------------------------------------------------------ */
 
 @media (max-height: 40rem) {
@@ -1389,32 +1137,17 @@
     margin-block-start: 0.875rem;
   }
 
-  .hero-milestone-map {
-    margin-block-start: 0.75rem;
-  }
-
-  .hero-mobile-route {
+  /* A phone held sideways has no height for the artwork: the copy and the action fill
+     the screen, and the process is one scroll away in its own section. */
+  .hero-milestone-map,
+  .hero-scroll-cue {
     display: none;
   }
 }
 
-@media (max-width: 30rem) {
-  /*
-   * The first timeline column is on the visual right in Hebrew, exactly where the
-   * fixed WhatsApp control lives. Reserve its footprint so every milestone remains
-   * tappable even on 320px-wide phones and while browser chrome reduces the viewport.
-   */
-  .hero-milestone-map {
-    padding-inline-start: 3.75rem;
-  }
-}
-
 /*
- * Tall portrait phones have enough width for the full message, but not enough useful
- * height to spend a second screen on the hero. Keep the argument intact while turning
- * its process preview into a compact hand-off: all four stops and the beginning of the
- * next section are visible before the first scroll on current tall Android and iPhone
- * viewports.
+ * Tall portrait phones: the hero fills the first screen, with the copy, the window and
+ * the action spread through it, and the next section begins exactly at the fold.
  */
 @media (max-width: 30rem) and (min-height: 40.01rem) {
   .hero {
@@ -1424,73 +1157,25 @@
   }
 
   .hero-content {
+    flex: 1 1 auto;
+    justify-content: center;
     padding-block-start: calc(4.5rem + env(safe-area-inset-top, 0px));
   }
 
   .hero-eyebrow {
     gap: 0.5rem;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
 
-  .hero-eyebrow-rule {
+  .hero-eyebrow-rule,
+  .hero-eyebrow::after {
     inline-size: 1.75rem;
   }
 
-  .hero-heading {
-    margin-block-start: 0.65rem;
-    font-size: clamp(1.7rem, 6.7vw, 2.1rem);
-    line-height: 1.06;
-  }
-
   .hero-lead {
-    margin-block-start: 0.85rem;
-    padding-block-start: 0.85rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .hero-lead-invitation {
-    margin-block-start: 0.45rem;
-  }
-
-  .hero-actions {
-    margin-block-start: 1rem;
-  }
-
-  .hero-cta {
-    min-block-size: 3rem;
-    padding-block: 0.65rem;
-  }
-
-  .hero-milestone-map {
-    --hero-node-size: 2.5rem;
-
-    flex: 1 1 auto;
-    justify-content: center;
-    margin-block-start: 0.5rem;
-  }
-
-  .hero-mobile-route {
-    display: block;
-    inline-size: 8rem;
-    block-size: 3.65rem;
-    margin-block-end: -0.25rem;
-  }
-
-  .hero-milestone {
-    padding-block-end: 0.3rem;
-  }
-
-  .hero-milestone-link {
-    gap: 0 0.7rem;
-  }
-
-  .hero-milestone-label {
-    font-size: 0.94rem;
-  }
-
-  .hero-milestone-summary {
-    display: none;
+    margin-block-start: 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
   }
 }
 
@@ -1515,13 +1200,9 @@
     opacity: 1;
   }
 
-  .hero-milestones::before {
-    animation: none;
-    scale: 1 1;
-  }
-
   .hero-pin,
-  .hero-ring {
+  .hero-ring,
+  .hero-scroll-cue {
     animation: none;
   }
 
@@ -1534,27 +1215,7 @@
   }
 
   .hero-copy,
-  .hero-milestone-map,
-  .hero::after,
-  .hero-mobile-route-progress,
-  .hero-milestone-number {
+  .hero::after {
     animation: none;
-  }
-
-  .hero-mobile-route-progress {
-    stroke-dashoffset: 0;
-  }
-
-  /* The track's segments fade in on a stagger; reduced motion gets them already drawn,
-     so the line reads as one continuous stroke on the first paint. */
-  .hero-milestone:not(:last-child)::after {
-    animation: none;
-    opacity: 1;
-  }
-
-  .hero-milestone-number {
-    background: var(--color-primary);
-    color: var(--color-text-on-primary);
-    opacity: 1;
   }
 }

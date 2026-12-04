@@ -155,3 +155,29 @@ export function trailNodes(): readonly Point[] {
   // does not also get a ring.
   return milestones.slice(1).map((milestone) => milestone.point);
 }
+
+export interface Crop {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * The window of the landscape plate that portrait viewports show.
+ *
+ * A phone cannot fit the panorama beside the copy, so it shows the plate below the
+ * headline instead, trimmed to the part that carries the story: the mound the trail starts
+ * from, the terraces it climbs and the dashboard it arrives at. The empty field around
+ * them is what gets cut.
+ *
+ * It is a window onto the same artwork, not a second asset, so the trail and the markers
+ * keep their plate coordinates and only the box they sit in changes. Every milestone,
+ * with room for its label, has to fall inside it.
+ */
+export const portraitCrop: Crop = {
+  x: 0,
+  y: 40,
+  width: 2300,
+  height: 1200,
+};

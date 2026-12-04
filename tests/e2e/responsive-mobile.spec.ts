@@ -77,22 +77,34 @@ for (const viewport of mobileViewports) {
       viewport.height >= 844 &&
       viewport.height > viewport.width
     ) {
-      const finalMilestone = await page
-        .locator(".hero-milestone")
-        .last()
-        .boundingBox();
+      // Tall phones: the artwork and the action share the first screen, and the next
+      // section begins at the fold.
       const nextSection = await page.locator(".process-story").boundingBox();
-      expect(finalMilestone).not.toBeNull();
       expect(nextSection).not.toBeNull();
-      expect(finalMilestone!.y + finalMilestone!.height).toBeLessThanOrEqual(
+      expect(primaryAction!.y + primaryAction!.height).toBeLessThanOrEqual(
         viewport.height
       );
-      expect(finalMilestone!.y + finalMilestone!.height).toBeGreaterThanOrEqual(
-        viewport.height * 0.72
-      );
       expect(nextSection!.y).toBeGreaterThanOrEqual(viewport.height - 1);
-      await expect(page.locator(".hero-mobile-route")).toBeVisible();
       await expect(page.locator(".process-kicker")).not.toBeInViewport();
+    }
+
+    if (viewport.height > viewport.width) {
+      // Portrait: the plate is shown below the copy, with every milestone on it and
+      // inside the screen.
+      const plateWindow = await page.locator(".hero-milestone-map").boundingBox();
+      expect(plateWindow).not.toBeNull();
+      expect(plateWindow!.y).toBeGreaterThan(heading!.y + heading!.height - 1);
+      expect(primaryAction!.y).toBeGreaterThan(plateWindow!.y + plateWindow!.height * 0.9);
+      await expect(page.locator(".hero-stage")).toBeVisible();
+      for (const milestone of await page.locator(".hero-milestone-link").all()) {
+        const box = await milestone.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
+        expect(box!.y).toBeGreaterThanOrEqual(plateWindow!.y);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(plateWindow!.y + plateWindow!.height + 1);
+        expect(box!.height).toBeGreaterThanOrEqual(24);
+      }
     }
 
     if (viewport.name.startsWith("OnePlus")) {
@@ -116,18 +128,6 @@ for (const viewport of mobileViewports) {
       expect(box!.width).toBeGreaterThanOrEqual(44);
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
-
-    const firstMilestone = page.locator(".hero-milestone").first();
-    await firstMilestone.scrollIntoViewIfNeeded();
-    const node = await firstMilestone
-      .locator(".hero-milestone-number")
-      .boundingBox();
-    const whatsapp = await page
-      .locator(".whatsapp-launcher-disc")
-      .boundingBox();
-    expect(node).not.toBeNull();
-    expect(whatsapp).not.toBeNull();
-    expect(overlapOnInlineAxis(node!, whatsapp!)).toBeLessThanOrEqual(0);
 
     if (viewport.height <= 544) {
       await expect(page.locator(".site-nav")).toBeHidden();
