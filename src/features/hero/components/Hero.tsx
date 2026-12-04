@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { getImageProps } from "next/image";
 import { landscapePlate } from "../hero-geometry";
 import { HeroMilestones } from "./HeroMilestones";
@@ -116,13 +116,16 @@ export function Hero() {
 
           <h1 id="hero-heading" className="hero-heading">
             {HEADLINE.map((word, index) => (
-              <span
-                key={`${index}-${word}`}
-                className={`hero-word${index >= 8 ? " hero-word--accent" : ""}`}
-                style={{ "--hero-word-delay": `${0.26 + index * 0.055}s` } as CSSProperties}
-              >
-                {word}
-              </span>
+              <Fragment key={`${index}-${word}`}>
+                {/* Real text spaces: CSS gaps alone leave the heading as one run-on word for crawlers and screen readers. */}
+                {index > 0 && " "}
+                <span
+                  className={`hero-word${index >= 8 ? " hero-word--accent" : ""}`}
+                  style={{ "--hero-word-delay": `${0.26 + index * 0.055}s` } as CSSProperties}
+                >
+                  {word}
+                </span>
+              </Fragment>
             ))}
           </h1>
 

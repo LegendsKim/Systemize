@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../components/brand/brand.css";
 @import "../components/layout/layout.css";
 @import "../features/hero/hero.css";
 @import "../features/process/process.css";
@@ -11,6 +12,9 @@
 @import "../features/legal/legal.css";
 @import "../features/accessibility/accessibility.css";
 @import "../features/cookies/cookies.css";
+@import "../features/portal/portal.css";
+@import "../features/portal/portal-gate.css";
+@import "../features/portal/portal-admin.css";
 
 /*
  * Systemize, Global Styles
@@ -66,9 +70,22 @@
   --color-primary-soft: oklch(0.93 0.03 190);
   /* Luminous variant used only for the trail and its glow, never for text. */
   --color-trail: oklch(0.72 0.13 189);
+  --color-ink: var(--color-text-primary);
+  --color-on-ink: var(--color-surface-0);
+  --color-on-ink-muted: oklch(0.8 0.01 240);
+  --color-ink-hairline: oklch(1 0 0 / 0.14);
+  --color-ink-field: oklch(1 0 0 / 0.1);
 
   /* --- Colors, Semantic --- */
   --color-success: oklch(0.55 0.15 145);
+  /*
+   * "Needs a person". Deliberately not `--color-warning`, which is oklch(0.6 …) — a fine
+   * fill but a failing text colour on paper (≈3.3:1). This one is the same hue seated
+   * deep enough to carry 4.5:1 as text. Shared by the console's attention rows and the
+   * client's action badge, which is why it lives here rather than under `.admin-app`.
+   */
+  --color-attention: oklch(0.5 0.13 58);
+  --color-attention-soft: oklch(0.95 0.035 70);
   --color-warning: oklch(0.6 0.14 65);
   --color-error: oklch(0.55 0.2 25);
   --color-info: oklch(0.55 0.12 230);
