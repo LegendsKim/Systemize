@@ -4,6 +4,7 @@ import {
   milestones,
   toPercent,
   trailNodes,
+  portraitCrop,
 } from "../hero-geometry";
 
 /**
@@ -114,5 +115,26 @@ describe("toPercent", () => {
     const exact = 1245 / landscapePlate.width;
     const rounded = Number.parseFloat(toPercent(1245, landscapePlate.width)) / 100;
     expect(Math.abs(rounded - exact) * 3840).toBeLessThan(0.1);
+  });
+});
+
+describe("portrait crop", () => {
+  it("is a window inside the plate", () => {
+    expect(portraitCrop.x).toBeGreaterThanOrEqual(0);
+    expect(portraitCrop.y).toBeGreaterThanOrEqual(0);
+    expect(portraitCrop.x + portraitCrop.width).toBeLessThanOrEqual(landscapePlate.width);
+    expect(portraitCrop.y + portraitCrop.height).toBeLessThanOrEqual(landscapePlate.height);
+  });
+
+  it("keeps every milestone, and the room its label needs, inside the window", () => {
+    // Labels sit above their points (the pin stacks its pill above the marker), so
+    // demand generous clearance at the top and a smaller one elsewhere.
+    for (const milestone of milestones) {
+      const { x, y } = milestone.point;
+      expect(x - portraitCrop.x).toBeGreaterThan(120);
+      expect(portraitCrop.x + portraitCrop.width - x).toBeGreaterThan(120);
+      expect(y - portraitCrop.y).toBeGreaterThan(milestone.marker === "pin" ? 380 : 150);
+      expect(portraitCrop.y + portraitCrop.height - y).toBeGreaterThan(100);
+    }
   });
 });

@@ -1,34 +1,16 @@
 "use client";
 // Required: selecting a milestone opens an accessible modal dialog.
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import {
   landscapePlate,
   milestones,
+  portraitCrop,
   toPercent,
   type Milestone,
 } from "../hero-geometry";
-
-/**
- * The tangle, in the portrait track's own coordinates: 16 units to the rem, so the box is
- * 12rem × 5.5rem. The amplitude falls monotonically on the way down — that decay is what
- * reads as "resolving" rather than "decorative squiggle" — and the last segment is
- * genuinely vertical so the eye is handed straight to the first stage.
- *
- * x = 168 is the tail, which is 1.5rem in from the inline-start edge and therefore the
- * centre of the 3rem node column beneath it.
- */
-const RESOLVE_PATH = [
-  "M 18 8",
-  "C 78 -4, 122 20, 58 26",
-  "C 6 31, 150 37, 146 46",
-  "C 142 55, 66 54, 104 62",
-  "C 132 68, 172 64, 158 72",
-  "C 150 77, 162 78, 166 82",
-  "L 168 88",
-].join(" ");
 
 function PinMarker() {
   return (
@@ -49,48 +31,30 @@ function PinMarker() {
   );
 }
 
-export function HeroMilestones() {
+/**
+ * The window the portrait composition shows, as custom properties for `hero.css`, so the
+ * crop is defined once in `hero-geometry.ts` and not repeated in the stylesheet.
+ */
+const CROP_STYLE = {
+  "--hero-plate-w": landscapePlate.width,
+  "--hero-plate-h": landscapePlate.height,
+  "--hero-crop-x": portraitCrop.x,
+  "--hero-crop-y": portraitCrop.y,
+  "--hero-crop-w": portraitCrop.width,
+  "--hero-crop-h": portraitCrop.height,
+} as CSSProperties;
+
+/**
+ * The milestone markers, with the artwork passed in as `children` so both share one box.
+ * The artwork stays server-rendered; only the dialog state lives on the client.
+ */
+export function HeroMilestones({ children }: { children: ReactNode }) {
   const [selected, setSelected] = useState<Milestone | null>(null);
 
   return (
     <>
-      <div className="hero-milestone-map">
-        {/*
-         * Portrait only: the line that enters tangled and leaves straight.
-         *
-         * This is the whole sales argument with no words in it — a knotted process
-         * resolving into one clear track — and the four stages below sit on the
-         * straightened end of it as the evidence. It replaced a closed circle, which
-         * read as "repeats forever, no beginning and no end": the opposite of the
-         * promise, and precisely the fear a buyer brings to bespoke software.
-         *
-         * `dir` is irrelevant to it but the coordinates are not: the tail must land on
-         * the first node's centre, so the box is exactly as wide as the node column and
-         * the tail sits `NODE_CENTRE` in from the inline-start edge. Same reasoning as
-         * the `dir="ltr"` on the art stage — a vector's coordinates are physical even
-         * when the page is not.
-         */}
-        <svg
-          className="hero-mobile-route"
-          viewBox="0 0 192 88"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-          preserveAspectRatio="xMaxYMid meet"
-        >
-          <path
-            className="hero-mobile-route-base"
-            d={RESOLVE_PATH}
-            fill="none"
-            pathLength="1"
-          />
-          <path
-            className="hero-mobile-route-progress"
-            d={RESOLVE_PATH}
-            fill="none"
-            pathLength="1"
-          />
-        </svg>
+      <div className="hero-milestone-map" style={CROP_STYLE}>
+        {children}
 
         <ol className="hero-milestones">
           {milestones.map((milestone, index) => {
