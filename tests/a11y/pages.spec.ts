@@ -122,6 +122,9 @@ test.describe('Accessibility', () => {
     '/projects/athletetrack',
     '/projects/finquest',
     '/projects/guesto',
+    '/projects/solq',
+    '/projects/symbiosa-household',
+    '/projects/symbiosa',
   ]) {
     test(`${path} has no a11y violations`, async ({ page }) => {
       await page.goto(path);

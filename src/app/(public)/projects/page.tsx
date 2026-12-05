@@ -4,7 +4,7 @@ import { PortfolioGrid } from "@/features/portfolio/components/PortfolioGrid";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 const description =
-  "פרויקטים של SYSTEMIZE: AthleteTrack, FinQuest, Guesto, SolQ ו-Crisis Instinct — מערכות ומוצרים דיגיטליים שנבנו סביב צורך וחוויה ברורים.";
+  "פרויקטים של SYSTEMIZE: AthleteTrack, FinQuest, Guesto, SolQ, Symbiosa Household, Symbiosa ו-Crisis Instinct — מערכות ומוצרים דיגיטליים שנבנו סביב צורך וחוויה ברורים.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/projects",
@@ -20,7 +20,7 @@ export default function ProjectsPage() {
           <p className="portfolio-eyebrow">עבודות נבחרות</p>
           <h1 id="projects-heading">מערכות שקיבלו צורה.</h1>
           <p className="projects-lead">
-            חמישה פרויקטים, חמישה עולמות שונים. לחצו על פרויקט כדי לראות מה
+            שבעה פרויקטים, שבעה עולמות שונים. לחצו על פרויקט כדי לראות מה
             המערכת מרכזת ואיזו בעיה היא נועדה לפתור.
           </p>
         </header>
