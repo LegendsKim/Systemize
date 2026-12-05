@@ -34,6 +34,8 @@ export interface PortfolioProject {
   readonly imageCaption: string;
   /** Omitted for private projects that have no public address. */
   readonly live?: ProjectLiveLink;
+  /** Shown first, as the wide card at the top of the projects page. */
+  readonly featured?: boolean;
   /** Further screens shown on the detail page. */
   readonly gallery?: readonly ProjectGalleryImage[];
   readonly cardSummary: string;
@@ -151,6 +153,7 @@ export const portfolioProjects: readonly PortfolioProject[] = [
       "דף הבית של SolQ: שיחת WhatsApp שבה הסוכן קובע תור ללקוח, לצד רגעים מיום העבודה של העסק",
     imageCaption: "צילום מתוך אתר המערכת",
     live: { url: "https://www.solq.co.il", label: "לצפייה באתר" },
+    featured: true,
     gallery: [
       {
         src: "/projects/solq-agent.png",
