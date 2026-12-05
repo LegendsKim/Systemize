@@ -46,6 +46,16 @@
   --project-accent-soft: oklch(0.94 0.035 345);
 }
 
+.project-detail-symbiosa-household {
+  --project-accent: oklch(0.5 0.085 165);
+  --project-accent-soft: oklch(0.94 0.03 165);
+}
+
+.project-detail-symbiosa {
+  --project-accent: oklch(0.5 0.11 275);
+  --project-accent-soft: oklch(0.94 0.03 275);
+}
+
 .project-detail-crisis-instinct {
   --project-accent: oklch(0.55 0.16 28);
   --project-accent-soft: oklch(0.92 0.035 28);
@@ -476,6 +486,56 @@
 }
 
 /* --------------------------------------------------------------------------
+ * Gallery
+ * ----------------------------------------------------------------------- */
+
+.project-gallery {
+  margin-block-start: clamp(3rem, 7vw, 6rem);
+}
+
+.project-gallery h2 {
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.project-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  padding: 0;
+  list-style: none;
+}
+
+.project-gallery-item {
+  margin: 0;
+}
+
+.project-gallery-frame {
+  overflow: hidden;
+  padding: 0.35rem;
+  border: 1px solid color-mix(in oklch, var(--project-accent) 18%, var(--color-border));
+  border-radius: clamp(1rem, 2vw, 1.5rem);
+  background: oklch(1 0 0 / 0.8);
+  box-shadow: 0 1.4rem 3.5rem oklch(0.22 0.012 220 / 0.1);
+}
+
+.project-gallery-frame img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: calc(clamp(1rem, 2vw, 1.5rem) - 0.35rem);
+}
+
+.project-gallery-item figcaption {
+  margin-block-start: 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+/* --------------------------------------------------------------------------
  * Origin and narrative
  * ----------------------------------------------------------------------- */
 
@@ -653,6 +713,10 @@
 
   .portfolio-card-copy {
     min-block-size: 12.5rem;
+  }
+
+  .project-gallery-list {
+    grid-template-columns: 1fr;
   }
 
   .project-hero-actions,

@@ -11,7 +11,7 @@ test.describe("Projects", () => {
     const projectLinks = page
       .getByRole("list", { name: "רשימת פרויקטים" })
       .getByRole("link");
-    await expect(projectLinks).toHaveCount(5);
+    await expect(projectLinks).toHaveCount(7);
 
     await page.getByRole("link", { name: /FinQuest/ }).click();
     await expect(page).toHaveURL("/projects/finquest");

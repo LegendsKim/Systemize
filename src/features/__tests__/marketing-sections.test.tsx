@@ -118,7 +118,7 @@ describe("portfolio grid", () => {
 
     for (const project of portfolioProjects) {
       expect(
-        screen.getByRole("link", { name: new RegExp(project.name) })
+        screen.getByRole("link", { name: project.name })
       ).toHaveAttribute("href", `/projects/${project.slug}`);
       expect(screen.getAllByText(project.type).length).toBeGreaterThan(0);
     }

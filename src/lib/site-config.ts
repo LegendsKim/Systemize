@@ -72,6 +72,8 @@ export const indexableRoutes = [
   "/projects/finquest",
   "/projects/guesto",
   "/projects/solq",
+  "/projects/symbiosa-household",
+  "/projects/symbiosa",
   "/projects/crisis-instinct",
   ...legalRoutes.map((route) => route.href),
 ] as const;

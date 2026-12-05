@@ -61,6 +61,8 @@ Components use logical layout properties even while Hebrew is the sole locale.
 - `/projects/finquest`
 - `/projects/guesto`
 - `/projects/solq`
+- `/projects/symbiosa-household`
+- `/projects/symbiosa`
 - `/projects/crisis-instinct`
 - `/privacy`
 - `/terms`
