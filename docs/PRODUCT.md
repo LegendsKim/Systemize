@@ -521,6 +521,8 @@ The existing public site remains in scope:
 - `/projects/finquest`
 - `/projects/guesto`
 - `/projects/solq`
+- `/projects/symbiosa-household`
+- `/projects/symbiosa`
 - `/projects/crisis-instinct`
 - `/privacy`
 - `/terms`

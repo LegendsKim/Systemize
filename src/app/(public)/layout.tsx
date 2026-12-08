@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { WhatsAppLauncher } from "@/components/layout/WhatsAppLauncher";
 import { AccessibilityToolbar } from "@/features/accessibility/components/AccessibilityToolbar";
+import { ConsentedAnalytics } from "@/features/cookies/components/ConsentedAnalytics";
 import { CookieConsent } from "@/features/cookies/components/CookieConsent";
 import {
   COOKIE_CONSENT_NAME,
@@ -38,6 +39,8 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <WhatsAppLauncher />
       <AccessibilityToolbar />
       <CookieConsent initialPreferences={initialCookiePreferences} />
+      {/* Public pages only: portal and admin URLs carry project identifiers. */}
+      <ConsentedAnalytics initialPreferences={initialCookiePreferences} />
     </div>
   );
 }

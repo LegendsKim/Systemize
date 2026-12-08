@@ -68,6 +68,9 @@ test.describe('Visual regression', () => {
     '/projects/athletetrack',
     '/projects/finquest',
     '/projects/guesto',
+    // A gallery of further screens, and a private project with no live link.
+    '/projects/solq',
+    '/projects/symbiosa',
   ]) {
     test(`${path} snapshot`, async ({ page }, testInfo) => {
       await page.goto(path);

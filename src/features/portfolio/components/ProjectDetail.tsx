@@ -28,15 +28,17 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
             <h1>{project.name}</h1>
             <p className="project-description">{project.description}</p>
             <div className="project-hero-actions">
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="project-live-link"
-              >
-                {project.liveLabel}
-                <span aria-hidden="true">↗</span>
-              </a>
+              {project.live ? (
+                <a
+                  href={project.live.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-live-link"
+                >
+                  {project.live.label}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : null}
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -59,7 +61,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
                 priority
               />
             </div>
-            <figcaption>צילום מתוך המערכת</figcaption>
+            <figcaption>{project.imageCaption}</figcaption>
           </figure>
         </header>
 
@@ -67,6 +69,30 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
           <p className="project-origin-label">מאיפה זה התחיל</p>
           <h2 id="project-origin-heading">{project.origin}</h2>
         </aside>
+
+        {project.gallery?.length ? (
+          <section className="project-gallery" aria-labelledby="project-gallery-heading">
+            <h2 id="project-gallery-heading">מתוך המערכת</h2>
+            <ul className="project-gallery-list">
+              {project.gallery.map((shot) => (
+                <li key={shot.src}>
+                  <figure className="project-gallery-item">
+                    <div className="project-gallery-frame">
+                      <Image
+                        src={shot.src}
+                        alt={shot.alt}
+                        width={shot.width}
+                        height={shot.height}
+                        sizes="(max-width: 48rem) 100vw, 33vw"
+                      />
+                    </div>
+                    <figcaption>{shot.caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <div className="project-story">
           <section className="project-story-card" aria-labelledby="project-pain-heading">

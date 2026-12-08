@@ -3,10 +3,25 @@ export const projectSlugs = [
   "finquest",
   "guesto",
   "solq",
+  "symbiosa-household",
+  "symbiosa",
   "crisis-instinct",
 ] as const;
 
 export type ProjectSlug = (typeof projectSlugs)[number];
+
+export interface ProjectGalleryImage {
+  readonly src: string;
+  readonly alt: string;
+  readonly caption: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ProjectLiveLink {
+  readonly url: string;
+  readonly label: string;
+}
 
 export interface PortfolioProject {
   readonly slug: ProjectSlug;
@@ -15,8 +30,14 @@ export interface PortfolioProject {
   readonly status: string;
   readonly image: string;
   readonly imageAlt: string;
-  readonly liveUrl: string;
-  readonly liveLabel: string;
+  /** Caption under the detail-page image; says whether it is a capture or an illustration. */
+  readonly imageCaption: string;
+  /** Omitted for private projects that have no public address. */
+  readonly live?: ProjectLiveLink;
+  /** Shown first, as the wide card at the top of the projects page. */
+  readonly featured?: boolean;
+  /** Further screens shown on the detail page. */
+  readonly gallery?: readonly ProjectGalleryImage[];
   readonly cardSummary: string;
   readonly description: string;
   readonly origin: string;
@@ -38,8 +59,8 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     status: "מערכת שנבנתה עבור לקוח",
     image: "/projects/athletetrack-home.png",
     imageAlt: "דף הבית של AthleteTrack, מערכת ביצועים לספורטאי ג׳ודו",
-    liveUrl: "https://athletetrack-ten.vercel.app",
-    liveLabel: "לצפייה בפרויקט",
+    imageCaption: "צילום מתוך המערכת",
+    live: { url: "https://athletetrack-ten.vercel.app", label: "לצפייה בפרויקט" },
     cardSummary: "מרכז ביצועים שמחבר בין מאמנים, ספורטאים והדרך התחרותית.",
     description:
       "מערכת לספורטאים ולמאמנים שמרכזת אימונים, מוכנות יומית, משקל, התקדמות ותחרויות בתמונה מקצועית אחת.",
@@ -68,8 +89,8 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     status: "גרסת מוצר עובדת · אינה מופעלת כיום כשירות פעיל",
     image: "/projects/finquest-home.png",
     imageAlt: "דף הבית של FinQuest עם כלים לתכנון פיננסי",
-    liveUrl: "https://www.finquest.co.il",
-    liveLabel: "לצפייה באתר ההדגמה",
+    imageCaption: "צילום מתוך המערכת",
+    live: { url: "https://www.finquest.co.il", label: "לצפייה באתר ההדגמה" },
     cardSummary: "חינוך פיננסי, סימולטורים וכלים מעשיים למשפחות בישראל.",
     description:
       "פלטפורמה עברית שמנגישה חינוך פיננסי לילדים ולמבוגרים, ומחברת ידע עם מחשבונים וסימולציות להחלטות יומיומיות.",
@@ -98,8 +119,8 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     status: "גרסת מוצר עובדת · אינה מופעלת כיום כשירות פעיל",
     image: "/projects/guesto-home.png",
     imageAlt: "דף הבית של Guesto עם מערכת לניהול הזמנות ואורחים לאירועים",
-    liveUrl: "https://guesto-nine.vercel.app",
-    liveLabel: "לצפייה באתר ההדגמה",
+    imageCaption: "צילום מתוך המערכת",
+    live: { url: "https://guesto-nine.vercel.app", label: "לצפייה באתר ההדגמה" },
     cardSummary: "הזמנות, אורחים ואישורי הגעה לאירועים במקום אחד.",
     description:
       "מערכת לניהול אורחים לאירועים — מחתונה וברית ועד בר או בת מצווה ומפגש חברים — שמלווה את הדרך מההזמנה ועד סיום האירוע.",
@@ -126,31 +147,131 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "solq",
     name: "SolQ",
     type: "פרויקט אישי",
-    status: "מוצר בפיתוח פעיל",
+    status: "מוצר פעיל · בפיתוח מתמשך",
     image: "/projects/solq-home.png",
-    imageAlt: "דף הבית של SolQ, מערכת לניהול תורים לעסקים מקומיים",
-    liveUrl: "https://www.solq.co.il",
-    liveLabel: "לצפייה באתר",
-    cardSummary: "ניהול תורים חכם שמחבר בין עסקים מקומיים ללקוחות שלהם.",
+    imageAlt:
+      "דף הבית של SolQ: שיחת WhatsApp שבה הסוכן קובע תור ללקוח, לצד רגעים מיום העבודה של העסק",
+    imageCaption: "צילום מתוך אתר המערכת",
+    live: { url: "https://www.solq.co.il", label: "לצפייה באתר" },
+    featured: true,
+    gallery: [
+      {
+        src: "/projects/solq-agent.png",
+        alt: "סוכן ה‑WhatsApp של SolQ: מבין הודעות קוליות, שולח קישור לאפליקציה ולא קובע תור בלי אישור",
+        caption: "סוכן WhatsApp שקובע תורים מהמספר של העסק",
+        width: 1440,
+        height: 689,
+      },
+      {
+        src: "/projects/solq-features.png",
+        alt: "רשת היכולות של SolQ: יומן בלי כפל תורים, שריון לשיחת טלפון, צוות, ביקורות, תיק עבודות ונגישות",
+        caption: "מה כבר בנוי ופועל במערכת",
+        width: 1392,
+        height: 824,
+      },
+      {
+        src: "/projects/solq-ai-search.png",
+        alt: "עוזר AI מציג מספרה שפתוחה מחר בבוקר עם כפתור קביעת תור, מתוך עמוד עסק של SolQ",
+        caption: "עמוד עסק שמנועי חיפוש ועוזרי AI מבינים",
+        width: 1440,
+        height: 822,
+      },
+    ],
+    cardSummary:
+      "ניהול תורים, אפליקציה ממותגת לכל עסק וסוכן WhatsApp שקובע תורים בשבילו.",
     description:
-      "פלטפורמה עברית לניהול תורים בעסק, עם עמוד הזמנה עצמאי ללקוחות וכלי עבודה שמרכזים יומן, שירותים, צוות ותקשורת במקום אחד.",
+      "מערכת לניהול וזימון תורים לעסקי טיפוח: כל עסק מקבל אפליקציה וכתובת משלו, יומן בלי כפל תורים, וסוכן WhatsApp שעונה ללקוחות וקובע תורים גם כשאין מי שיענה.",
     origin:
       "SolQ נולדה מתוך הפער בין הדרך שבה עסקים מקומיים מנהלים את היום בפועל — טלפון, הודעות ויומן — לבין הצורך של לקוחות לקבוע תור במהירות ובכל שעה.",
     pain:
-      "קביעת תורים ידנית גוזלת זמן, יוצרת חוסר ודאות ומפזרת מידע בין שיחות ויומנים. העסק מתקשה לשמור על תמונה עדכנית, והלקוח תלוי בזמינות של מישהו שיענה לו.",
+      "בעל העסק באמצע טיפול, והטלפון לא מפסיק: הודעות, שיחות שלא נענו ולקוחות שמחכים לתשובה. קביעת תורים ידנית גוזלת זמן, מייצרת כפל תורים ומפזרת מידע בין שיחות ויומנים.",
     solution:
-      "SolQ נותנת לכל עסק עמוד הזמנה משלו ומחברת אותו למערכת ניהול יומית. לקוחות בוחרים שירות, איש צוות ומועד פנוי, והעסק מנהל את לוח הזמנים והמידע מאותה מערכת.",
+      "SolQ נותנת לכל עסק אפליקציה עם השם, האייקון והצבעים שלו, שהלקוחות מתקינים ישר מהדפדפן ומשם קובעים, מזיזים ומבטלים תור לבד. סוכן WhatsApp עונה ללקוחות מהמספר של העסק, מציע רק שעות פנויות מהיומן וקובע את התור רק אחרי אישור. העסק מנהל יומן, צוות ושירותים מהטלפון, מהטאבלט או מהמחשב.",
     capabilities: [
-      "עמוד הזמנה עצמאי לכל עסק",
-      "בחירת שירות, איש צוות ומועד",
-      "יומן תורים וניהול זמינות",
-      "ניהול שירותים, צוות ופרטי העסק",
-      "חוויה מותאמת למובייל ולעברית",
+      "אפליקציה וכתובת ממותגות לכל עסק",
+      "סוכן WhatsApp שקובע, מזיז ומבטל תורים",
+      "מבין גם הודעות קוליות",
+      "יומן בלי כפל תורים, שריונים וחסימות",
+      "הלקוח מזיז ומבטל לבד, 24/7",
+      "תזכורות והתראות Push ללקוחות ולצוות",
+      "ביקורות, תיק עבודות וסטטיסטיקות",
+      "עמוד עסק שקריא לגוגל ולעוזרי AI",
     ],
     planning: [
-      "מסלול הזמנה קצר וברור ללקוח",
-      "הפרדה בין חוויית הלקוח לכלי הניהול",
-      "תשתית אחת שמשרתת עסקים שונים בלי לטשטש את המותג שלהם",
+      "שום תור לא נקבע בלי אישור מפורש",
+      "כל עסק מופרד לגמרי: לקוחות, יומן והגדרות",
+      "נגישות מובנית בכל עמוד",
+      "חוויה מלאה בטלפון, ומסך רחב לניהול בטאבלט ובמחשב",
+    ],
+  },
+  {
+    slug: "symbiosa-household",
+    name: "Symbiosa Household",
+    type: "פרויקט אישי",
+    status: "פרויקט המשך של SolQ · בשימוש פרטי",
+    image: "/projects/symbiosa-household-home.png",
+    imageAlt:
+      "המחשה של לוח הבית ב‑Symbiosa Household: תקציב חודשי, החזרים, קבלות מהקבוצה המשפחתית וחידושים",
+    imageCaption: "המחשה עם נתונים לדוגמה",
+    cardSummary:
+      "עוזר שמסדר את הכסף של הבית: קבלות, מיילים, מנויים, החזרים ותקציב.",
+    description:
+      "פרויקט המשך של SolQ: אותו רעיון של עוזר שעובד מתוך השיחות שכבר מתנהלות, הפעם בשביל הבית. העוזר אוסף קבלות, רכישות וחשבונות מכל המקורות, ומחבר אותם לתמונה משפחתית אחת.",
+    origin:
+      "אחרי שבנינו ב‑SolQ סוכן שעובד בשביל העסק מתוך WhatsApp, עלתה שאלה פשוטה: למה שהבית לא יקבל עוזר כזה? כך נולד פרויקט ההמשך, שמביא את אותה גישה לניהול הכסף המשפחתי.",
+    pain:
+      "הכסף של הבית מתפזר: קבלות בתמונות, חשבוניות במיילים, מנויים שמתחדשים בשקט והחזרים שאף אחד לא בודק אם הגיעו. בסוף החודש קשה לדעת לאן הלך הכסף ומה עוד פתוח.",
+    solution:
+      "בני המשפחה שולחים קבלות לקבוצה המשפחתית, והעוזר קורא אותן, גם תמונה עם כמה פריטים. הוא סורק את מיילי הרכישות והחשבונות, כולל קבצי PDF נעולים, מזהה כפילויות, החזרים ומנויים, ומסדר הכול בלוח משפחתי שמותקן בטלפון. יועץ פיננסי בשיחה מציע תקציבים, והמשפחה מאשרת או מחזירה לתיקון.",
+    capabilities: [
+      "קבלות מהקבוצה המשפחתית ב‑WhatsApp וב‑Telegram",
+      "קריאת מיילים כספיים מכמה תיבות דואר",
+      "זיהוי כפילויות, החזרים וזיכויים",
+      "מעקב החזרת פריטים שנרכשו",
+      "חידושים, מנויים ותזכורות לפני חיוב",
+      "תקציב משפחתי והוצאות לפי בן משפחה",
+      "יועץ פיננסי בשיחה וסיכום שבועי",
+      "אזור משכנתה עם פריים ומדד מתעדכנים",
+    ],
+    planning: [
+      "בכסף שואלים, לא מנחשים",
+      "כל רישום מהמייל ממתין לאישור המשפחה",
+      "כל משפחה מבודדת, והקבצים שלה מוצפנים",
+      "התראות שאומרות בדיוק מה קרה",
+    ],
+  },
+  {
+    slug: "symbiosa",
+    name: "Symbiosa",
+    type: "פרויקט אישי",
+    status: "עוזר אישי בשימוש פרטי · בפיתוח פעיל",
+    image: "/projects/symbiosa-home.png",
+    imageAlt:
+      "המחשה של Symbiosa: שיחת WhatsApp עם העוזר האישי שרושם תזכורות, מבין הזמנה מצולמת ומתריע על הודעה דחופה",
+    imageCaption: "המחשה עם שיחה לדוגמה",
+    cardSummary:
+      "עוזר אישי שחי בתוך WhatsApp: משימות, תזכורות, תמונות ומסמכים.",
+    description:
+      "עוזר אישי בעברית ובאנגלית שעובד מתוך WhatsApp: רושם משימות ותזכורות, מבין תמונות ומסמכים, עוקב אחרי שיחות שבחרתם, ויודע מתי לענות ומתי רק להתריע.",
+    origin:
+      "Symbiosa התחיל מהרצון בעוזר אחד שמכיר את ההקשר של היום־יום, במקום עשר אפליקציות נפרדות. המטרה: לדבר איתו כמו עם אדם, במקום שכבר משתמשים בו כל יום.",
+    pain:
+      "משימות, הזמנות, תזכורות ושיחות חשובות נבלעות בין עשרות קבוצות והודעות. קל לפספס הודעה דחופה, לשכוח אירוע שהגיע כתמונה, או לענות למישהו בטון הלא נכון.",
+    solution:
+      "Symbiosa מקבל הוראות בקבוצה פרטית שבה רק אתם והעוזר. הוא רושם משימות ותזכורות, מבין תמונות, קישורים, PDF ומצגות, לומד משיחות שבחרתם לעקוב אחריהן מה צריך לקנות או לסדר, ומחזיק לכל איש קשר רמת מענה משלו. הודעה דחופה מגיעה אליכם מיד, ושיחה אישית נשמרת לכם.",
+    capabilities: [
+      "משימות ותזכורות בשפה חופשית",
+      "מבין תמונות, קישורים, PDF ומצגות",
+      "מעקב אחרי שיחות שנבחרו",
+      "רמת מענה שונה לכל איש קשר",
+      "התראה מיידית על הודעה דחופה",
+      "זיכרון שיחה בעברית ובאנגלית",
+      "ממשק שמותקן בטלפון",
+    ],
+    planning: [
+      "שום הודעה לא יוצאת בלי הרשאה מפורשת",
+      "שליטה מלאה של הבעלים בכל יכולת",
+      "המידע האישי נשאר אצל הבעלים",
     ],
   },
   {
@@ -160,8 +281,8 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     status: "משחק דפדפן בפיתוח פעיל",
     image: "/projects/crisis-instinct-home.png",
     imageAlt: "דף הבית של Crisis Instinct עם מסך הפתיחה של תרחיש ההישרדות",
-    liveUrl: "https://crysis-instinct.vercel.app/",
-    liveLabel: "לשחק באתר",
+    imageCaption: "צילום מתוך המערכת",
+    live: { url: "https://crysis-instinct.vercel.app/", label: "לשחק באתר" },
     cardSummary: "משחק הישרדות קצר שבו החלטות מהירות משנות את הדרך ואת התוצאה.",
     description:
       "משחק הישרדות קולנועי לדפדפן שמכניס את השחקן לרגעים הראשונים של התפרצות, עם החלטות תחת לחץ, מסלולים משתנים ומבחני תגובה בזמן אמת.",
