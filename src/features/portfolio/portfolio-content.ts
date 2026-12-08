@@ -206,12 +206,12 @@ export const portfolioProjects: readonly PortfolioProject[] = [
   },
   {
     slug: "symbiosa-household",
-    name: "Symbiosa Household",
+    name: "עוגן",
     type: "פרויקט אישי",
     status: "פרויקט המשך של SolQ · בשימוש פרטי",
     image: "/projects/symbiosa-household-home.png",
     imageAlt:
-      "המחשה של לוח הבית ב‑Symbiosa Household: תקציב חודשי, החזרים, קבלות מהקבוצה המשפחתית וחידושים",
+      "המחשה של לוח הבית בעוגן: תקציב חודשי, החזרים, קבלות מהקבוצה המשפחתית וחידושים",
     imageCaption: "המחשה עם נתונים לדוגמה",
     cardSummary:
       "עוזר שמסדר את הכסף של הבית: קבלות, מיילים, מנויים, החזרים ותקציב.",
