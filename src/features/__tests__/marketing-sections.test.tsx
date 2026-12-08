@@ -6,7 +6,10 @@ import { OffTheShelfComparison } from "../comparison/components/OffTheShelfCompa
 import { ServicesAccordion } from "../services/components/ServicesAccordion";
 import { PortfolioGrid } from "../portfolio/components/PortfolioGrid";
 import { FaqList } from "../faq/components/FaqList";
-import { portfolioProjects } from "../portfolio/portfolio-content";
+import {
+  portfolioProjects,
+  projectCategories,
+} from "../portfolio/portfolio-content";
 import { offTheShelfComparisonRows } from "../comparison/comparison-content";
 import { serviceEntries } from "../services/services-content";
 import { faqEntries } from "../faq/faq-content";
@@ -112,15 +115,31 @@ describe("portfolio grid", () => {
   it("renders every approved product as a named detail-page link", () => {
     const { container } = render(<PortfolioGrid />);
 
-    expect(container.querySelectorAll(".portfolio-card")).toHaveLength(
+    // The featured project leads as its own article; every other project is a card.
+    expect(container.querySelectorAll("[data-category]")).toHaveLength(
       portfolioProjects.length
     );
+    expect(container.querySelectorAll(".showcase-featured")).toHaveLength(1);
 
     for (const project of portfolioProjects) {
+      const name = project.featured ? `לפרטים על ${project.name}` : project.name;
+      expect(screen.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        `/projects/${project.slug}`
+      );
+    }
+  });
+
+  it("offers a native radio filter with one option per category plus all", () => {
+    render(<PortfolioGrid />);
+
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(projectCategories.length + 1);
+    expect(screen.getByRole("radio", { name: "הכל" })).toBeChecked();
+    for (const project of portfolioProjects) {
       expect(
-        screen.getByRole("link", { name: project.name })
-      ).toHaveAttribute("href", `/projects/${project.slug}`);
-      expect(screen.getAllByText(project.type).length).toBeGreaterThan(0);
+        projectCategories.some((category) => category.id === project.category)
+      ).toBe(true);
     }
   });
 });

@@ -5,13 +5,17 @@ test.describe("Projects", () => {
     await page.goto("/projects");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "מערכות שקיבלו צורה." })
+      page.getByRole("heading", { level: 1, name: "הפרויקטים שלנו" })
     ).toBeVisible();
 
+    // SolQ leads as the featured project; the other six are cards in the list.
+    await expect(
+      page.getByRole("link", { name: "לפרטים על SolQ" })
+    ).toHaveAttribute("href", "/projects/solq");
     const projectLinks = page
       .getByRole("list", { name: "רשימת פרויקטים" })
       .getByRole("link");
-    await expect(projectLinks).toHaveCount(7);
+    await expect(projectLinks).toHaveCount(6);
 
     await page.getByRole("link", { name: /FinQuest/ }).click();
     await expect(page).toHaveURL("/projects/finquest");
@@ -21,6 +25,23 @@ test.describe("Projects", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "מה המערכת עושה" })
     ).toBeVisible();
+  });
+
+  test("filters the projects by category with the keyboard-reachable radios", async ({
+    page,
+  }) => {
+    await page.goto("/projects");
+    const list = page.getByRole("list", { name: "רשימת פרויקטים" });
+
+    await page.getByRole("radio", { name: "ניהול ופיננסים" }).check();
+    await expect(list.getByRole("link")).toHaveCount(2);
+    await expect(list.getByRole("link", { name: "FinQuest" })).toBeVisible();
+    await expect(list.getByRole("link", { name: "עוגן" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "לפרטים על SolQ" })).toBeHidden();
+
+    await page.getByRole("radio", { name: "הכל" }).check();
+    await expect(list.getByRole("link")).toHaveCount(6);
+    await expect(page.getByRole("link", { name: "לפרטים על SolQ" })).toBeVisible();
   });
 
   test("keeps the primary navigation minimal and routes clients through the portal", async ({

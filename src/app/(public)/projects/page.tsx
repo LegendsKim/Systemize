@@ -17,11 +17,15 @@ export default function ProjectsPage() {
     <section className="projects-page" aria-labelledby="projects-heading">
       <div className="projects-inner">
         <header className="projects-intro">
-          <p className="portfolio-eyebrow">עבודות נבחרות</p>
-          <h1 id="projects-heading">מערכות שקיבלו צורה.</h1>
+          <p className="portfolio-eyebrow" lang="en" dir="ltr">
+            SYSTEMIZE PROJECTS
+          </p>
+          <h1 id="projects-heading">
+            הפרויקטים <span className="projects-title-accent">שלנו</span>
+          </h1>
           <p className="projects-lead">
-            שבעה פרויקטים, שבעה עולמות שונים. לחצו על פרויקט כדי לראות מה
-            המערכת מרכזת ואיזו בעיה היא נועדה לפתור.
+            פתרונות אמיתיים לעסקים ולבית: מאוטומציה ועד ניהול פיננסי, תקשורת עם
+            לקוחות ועוד. לחצו על פרויקט כדי לראות מה הוא עושה.
           </p>
         </header>
 

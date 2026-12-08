@@ -104,228 +104,6 @@
 }
 
 /* --------------------------------------------------------------------------
- * Projects gallery
- * ----------------------------------------------------------------------- */
-
-.portfolio-card-guesto {
-  --project-accent: oklch(0.53 0.085 45);
-}
-
-.portfolio-card-athletetrack {
-  --project-accent: oklch(0.5 0.085 78);
-}
-
-.portfolio-card-solq {
-  --project-accent: oklch(0.48 0.105 345);
-}
-
-.portfolio-card-symbiosa-household {
-  --project-accent: oklch(0.5 0.085 165);
-}
-
-.portfolio-card-symbiosa {
-  --project-accent: oklch(0.5 0.11 275);
-}
-
-.portfolio-card-crisis-instinct {
-  --project-accent: oklch(0.53 0.16 28);
-}
-
-.portfolio-grid {
-  --project-accent: var(--color-primary);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.5rem);
-  margin: clamp(3rem, 6vw, 5rem) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.portfolio-card {
-  min-inline-size: 0;
-}
-
-.portfolio-card > article {
-  block-size: 100%;
-}
-
-.portfolio-card-link {
-  display: flex;
-  flex-direction: column;
-  block-size: 100%;
-  overflow: hidden;
-  border: 1px solid oklch(0.88 0.006 220);
-  border-radius: 1.25rem;
-  background: oklch(1 0 0);
-  color: inherit;
-  text-decoration: none;
-  box-shadow: 0 1.25rem 3rem oklch(0.25 0.01 220 / 0.06);
-  transition:
-    border-color 220ms ease,
-    transform 220ms ease,
-    box-shadow 220ms ease;
-}
-
-.portfolio-card-link:hover {
-  border-color: color-mix(in oklch, var(--project-accent) 45%, white);
-  transform: translateY(-0.3rem);
-  box-shadow: 0 1.75rem 4rem oklch(0.25 0.01 220 / 0.12);
-}
-
-.portfolio-image-frame {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-block-end: 1px solid oklch(0.92 0.004 220);
-  background: var(--color-surface-2);
-}
-
-.portfolio-image {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.portfolio-card-link:hover .portfolio-image {
-  transform: scale(1.03);
-}
-
-.portfolio-card-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: clamp(1.15rem, 2vw, 1.5rem);
-}
-
-.portfolio-card-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.portfolio-card-index {
-  color: var(--color-text-muted);
-  font-family: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui,
-    sans-serif;
-  letter-spacing: 0.1em;
-}
-
-.portfolio-type-badge {
-  padding: 0.2rem 0.65rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklch, var(--project-accent) 10%, white);
-  color: var(--project-accent);
-}
-
-.portfolio-card-title {
-  margin-block-start: 0.75rem;
-  font-family: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui,
-    sans-serif;
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.portfolio-card-summary {
-  margin-block-start: 0.5rem;
-  color: var(--color-text-secondary);
-  font-size: 0.95rem;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
-.portfolio-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block-start: 1.25rem;
-}
-
-.portfolio-card-tag {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid oklch(0.9 0.005 220);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-1);
-  color: var(--color-text-primary);
-  font-size: 0.82rem;
-}
-
-.portfolio-card-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-block-start: auto;
-  padding-block-start: 1.25rem;
-  color: var(--project-accent);
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.portfolio-card-arrow {
-  display: inline-flex;
-  transition: transform 200ms ease;
-}
-
-.portfolio-card-link:hover .portfolio-card-arrow {
-  transform: translateX(-0.25rem);
-}
-
-/* The featured project spans the row: image beside the copy. */
-.portfolio-card-featured {
-  grid-column: 1 / -1;
-}
-
-.portfolio-card-featured .portfolio-card-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-}
-
-.portfolio-card-featured .portfolio-image-frame {
-  order: 2;
-  /* A tinted stage: the whole capture shows uncropped, centred in its column. */
-  display: grid;
-  place-items: center;
-  aspect-ratio: auto;
-  padding: clamp(1rem, 2.5vw, 2rem);
-  background:
-    radial-gradient(circle at 70% 20%, oklch(1 0 0 / 0.9), transparent 60%),
-    color-mix(in oklch, var(--project-accent) 9%, white);
-  border-block-end: 0;
-  border-inline-start: 1px solid oklch(0.92 0.004 220);
-}
-
-.portfolio-card-featured .portfolio-image {
-  block-size: auto;
-  border: 1px solid oklch(0.9 0.006 220);
-  border-radius: 0.85rem;
-  box-shadow: 0 1.25rem 3rem oklch(0.25 0.02 220 / 0.14);
-}
-
-.portfolio-card-featured .portfolio-card-copy {
-  justify-content: center;
-  padding: clamp(1.5rem, 3.5vw, 3rem);
-}
-
-.portfolio-card-featured .portfolio-card-title {
-  font-size: clamp(1.9rem, 3.5vw, 2.75rem);
-}
-
-.portfolio-card-featured .portfolio-card-summary {
-  font-size: clamp(1rem, 1.4vw, 1.1rem);
-}
-
-.portfolio-card-featured .portfolio-card-action {
-  margin-block-start: 0;
-  padding-block-start: 1.75rem;
-}
-
-/* --------------------------------------------------------------------------
  * Shared CTA
  * ----------------------------------------------------------------------- */
 
@@ -768,10 +546,6 @@
 }
 
 @media (max-width: 40rem) {
-  .portfolio-grid {
-    grid-template-columns: 1fr;
-  }
-
   .project-gallery-list {
     grid-template-columns: 1fr;
   }
@@ -779,10 +553,6 @@
   .project-hero-actions,
   .project-contact-actions {
     display: grid;
-  }
-
-  .portfolio-card-tags {
-    display: none;
   }
 
   .project-live-link,
@@ -793,28 +563,7 @@
   }
 }
 
-@media (min-width: 40rem) and (max-width: 64rem) {
-  .portfolio-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 56rem) {
-  .portfolio-card-featured .portfolio-card-link {
-    display: flex;
-  }
-
-  .portfolio-card-featured .portfolio-image-frame {
-    order: 0;
-    border-inline-start: 0;
-    border-block-end: 1px solid oklch(0.92 0.004 220);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-card-link,
-  .portfolio-image,
-  .portfolio-card-arrow,
   .projects-cta-link,
   .project-contact-primary,
   .project-live-link,
@@ -822,9 +571,6 @@
     transition: none;
   }
 
-  .portfolio-card-link:hover,
-  .portfolio-card-link:hover .portfolio-image,
-  .portfolio-card-link:hover .portfolio-card-arrow,
   .projects-cta-link:hover,
   .project-contact-primary:hover,
   .project-live-link:hover {
