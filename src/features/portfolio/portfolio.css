@@ -114,11 +114,12 @@
   margin-block-start: clamp(5rem, 10vw, 9rem);
   padding: clamp(2rem, 5vw, 4.5rem);
   border-radius: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid color-mix(in oklch, var(--project-accent) 22%, var(--color-border));
   background:
-    radial-gradient(circle at 18% 15%, oklch(0.55 0.1 190 / 0.3), transparent 20rem),
-    oklch(0.22 0.012 225);
-  color: white;
-  box-shadow: 0 2rem 6rem oklch(0.18 0.015 220 / 0.2);
+    radial-gradient(circle at 18% 15%, color-mix(in oklch, var(--project-accent-soft) 90%, white), transparent 24rem),
+    linear-gradient(135deg, color-mix(in oklch, var(--project-accent-soft) 60%, white), oklch(1 0 0 / 0.85));
+  color: var(--color-text-primary);
+  box-shadow: 0 2rem 5rem oklch(0.25 0.01 220 / 0.07);
 }
 
 .projects-cta::after,
@@ -129,11 +130,11 @@
   inset-inline-end: -4rem;
   inline-size: 20rem;
   block-size: 20rem;
-  border: 1px solid oklch(1 0 0 / 0.08);
+  border: 1px solid color-mix(in oklch, var(--project-accent) 14%, transparent);
   border-radius: 50%;
   box-shadow:
-    0 0 0 2.5rem oklch(1 0 0 / 0.035),
-    0 0 0 5rem oklch(1 0 0 / 0.025);
+    0 0 0 2.5rem color-mix(in oklch, var(--project-accent) 5%, transparent),
+    0 0 0 5rem color-mix(in oklch, var(--project-accent) 3%, transparent);
   pointer-events: none;
 }
 
@@ -160,7 +161,7 @@
   z-index: 1;
   max-inline-size: 42rem;
   margin-block-start: 1.25rem;
-  color: oklch(0.84 0.01 220);
+  color: var(--color-text-secondary);
   line-height: 1.75;
 }
 
@@ -186,8 +187,8 @@
   position: relative;
   z-index: 1;
   margin-block-start: 2rem;
-  background: white;
-  color: var(--color-text-primary);
+  background: var(--project-accent);
+  color: white;
 }
 
 .projects-cta-link:hover,
@@ -397,12 +398,13 @@
 
 .project-origin-label {
   color: var(--project-accent);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
 }
 
-.project-origin h2 {
+.project-origin-text {
   max-inline-size: 52rem;
   font-size: clamp(1.35rem, 2.4vw, 2.05rem);
   font-weight: 550;
@@ -493,10 +495,6 @@
   gap: clamp(2rem, 5vw, 5rem);
 }
 
-.project-contact-eyebrow {
-  color: oklch(0.79 0.11 188);
-}
-
 .project-contact-actions {
   position: relative;
   z-index: 1;
@@ -506,18 +504,19 @@
 }
 
 .project-contact-primary {
-  background: white;
-  color: var(--color-text-primary);
-}
-
-.project-contact-secondary {
-  border: 1px solid oklch(1 0 0 / 0.24);
+  background: var(--project-accent);
   color: white;
 }
 
+.project-contact-secondary {
+  border: 1px solid color-mix(in oklch, var(--project-accent) 30%, var(--color-border));
+  background: oklch(1 0 0 / 0.7);
+  color: var(--color-text-primary);
+}
+
 .project-contact-secondary:hover {
-  border-color: oklch(1 0 0 / 0.55);
-  background: oklch(1 0 0 / 0.08);
+  border-color: var(--project-accent);
+  background: white;
 }
 
 @media (max-width: 64rem) {

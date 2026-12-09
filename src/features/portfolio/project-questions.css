@@ -1,0 +1,27 @@
+/* --------------------------------------------------------------------------
+ * Project questions: the answer-first FAQ on /projects and on every project
+ * page. The rows reuse the home FAQ classes from faq.css; this file only
+ * places the block and its heading.
+ * ----------------------------------------------------------------------- */
+
+.project-questions {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.6fr) minmax(0, 1.4fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+  margin-block-start: clamp(3rem, 7vw, 6rem);
+}
+
+.project-questions > h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (max-width: 56rem) {
+  .project-questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

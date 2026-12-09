@@ -7,6 +7,9 @@ test.describe("Projects", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "הפרויקטים שלנו" })
     ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "שאלות נפוצות על הפרויקטים" })
+    ).toBeVisible();
 
     // SolQ leads as the featured project; the other six are cards in the list.
     await expect(
@@ -23,8 +26,10 @@ test.describe("Projects", () => {
       page.getByRole("heading", { level: 1, name: "FinQuest" })
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 2, name: "מה המערכת עושה" })
+      page.getByRole("heading", { level: 2, name: "מה אפשר לעשות עם FinQuest?" })
     ).toBeVisible();
+    const structuredData = page.locator('script#structured-data-project[type="application/ld+json"]');
+    await expect.poll(() => structuredData.textContent()).toContain('"FAQPage"');
   });
 
   test("filters the projects by category with the keyboard-reachable radios", async ({
