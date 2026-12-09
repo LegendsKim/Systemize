@@ -23,10 +23,36 @@ export interface ProjectLiveLink {
   readonly label: string;
 }
 
+/** Filter groups on the projects page; every project belongs to exactly one. */
+export const projectCategories = [
+  { id: "ai", label: "אוטומציה ו‑AI" },
+  { id: "finance", label: "ניהול ופיננסים" },
+  { id: "customers", label: "תקשורת ולקוחות" },
+  { id: "sport-games", label: "ספורט ומשחק" },
+] as const;
+
+export type ProjectCategory = (typeof projectCategories)[number]["id"];
+
+export type ProjectIconName =
+  | "calendar"
+  | "bell"
+  | "wallet"
+  | "pulse"
+  | "siren"
+  | "bot"
+  | "home";
+
 export interface PortfolioProject {
   readonly slug: ProjectSlug;
   readonly name: string;
   readonly type: "פרויקט אישי" | "פרויקט לקוח";
+  readonly category: ProjectCategory;
+  readonly icon: ProjectIconName;
+  /** Cover art for the projects page; an illustration, not a product capture. */
+  readonly cover: string;
+  /** Featured project only: a one-line headline and three short highlights. */
+  readonly tagline?: string;
+  readonly highlights?: readonly string[];
   readonly status: string;
   readonly image: string;
   readonly imageAlt: string;
@@ -56,6 +82,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "athletetrack",
     name: "AthleteTrack",
     type: "פרויקט לקוח",
+    category: "sport-games",
+    icon: "pulse",
+    cover: "/projects/covers/athletetrack.webp",
     status: "מערכת שנבנתה עבור לקוח",
     image: "/projects/athletetrack-home.png",
     imageAlt: "דף הבית של AthleteTrack, מערכת ביצועים לספורטאי ג׳ודו",
@@ -86,6 +115,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "finquest",
     name: "FinQuest",
     type: "פרויקט אישי",
+    category: "finance",
+    icon: "wallet",
+    cover: "/projects/covers/finquest.webp",
     status: "גרסת מוצר עובדת · אינה מופעלת כיום כשירות פעיל",
     image: "/projects/finquest-home.png",
     imageAlt: "דף הבית של FinQuest עם כלים לתכנון פיננסי",
@@ -116,6 +148,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "guesto",
     name: "Guesto",
     type: "פרויקט אישי",
+    category: "customers",
+    icon: "bell",
+    cover: "/projects/covers/guesto.webp",
     status: "גרסת מוצר עובדת · אינה מופעלת כיום כשירות פעיל",
     image: "/projects/guesto-home.png",
     imageAlt: "דף הבית של Guesto עם מערכת לניהול הזמנות ואורחים לאירועים",
@@ -147,6 +182,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "solq",
     name: "SolQ",
     type: "פרויקט אישי",
+    category: "customers",
+    icon: "calendar",
+    cover: "/projects/covers/solq.webp",
     status: "מוצר פעיל · בפיתוח מתמשך",
     image: "/projects/solq-home.png",
     imageAlt:
@@ -154,6 +192,8 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     imageCaption: "צילום מתוך אתר המערכת",
     live: { url: "https://www.solq.co.il", label: "לצפייה באתר" },
     featured: true,
+    tagline: "ניהול תורים חכם ב‑WhatsApp לעסקים",
+    highlights: ["קביעת תור בשיחה", "תזכורות ללקוחות", "יומן בלי כפל תורים"],
     gallery: [
       {
         src: "/projects/solq-agent.png",
@@ -208,6 +248,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "symbiosa-household",
     name: "עוגן",
     type: "פרויקט אישי",
+    category: "finance",
+    icon: "home",
+    cover: "/projects/covers/symbiosa-household.webp",
     status: "פרויקט המשך של SolQ · בשימוש פרטי",
     image: "/projects/symbiosa-household-home.png",
     imageAlt:
@@ -244,6 +287,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "symbiosa",
     name: "Symbiosa",
     type: "פרויקט אישי",
+    category: "ai",
+    icon: "bot",
+    cover: "/projects/covers/symbiosa.webp",
     status: "עוזר אישי בשימוש פרטי · בפיתוח פעיל",
     image: "/projects/symbiosa-home.png",
     imageAlt:
@@ -278,6 +324,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     slug: "crisis-instinct",
     name: "Crisis Instinct",
     type: "פרויקט אישי",
+    category: "sport-games",
+    icon: "siren",
+    cover: "/projects/covers/crisis-instinct.webp",
     status: "משחק דפדפן בפיתוח פעיל",
     image: "/projects/crisis-instinct-home.png",
     imageAlt: "דף הבית של Crisis Instinct עם מסך הפתיחה של תרחיש ההישרדות",
