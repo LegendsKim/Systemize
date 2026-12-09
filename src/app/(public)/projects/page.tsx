@@ -4,7 +4,7 @@ import { PortfolioGrid } from "@/features/portfolio/components/PortfolioGrid";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 const description =
-  "פרויקטים של SYSTEMIZE: AthleteTrack, FinQuest, Guesto, SolQ, Symbiosa Household, Symbiosa ו-Crisis Instinct — מערכות ומוצרים דיגיטליים שנבנו סביב צורך וחוויה ברורים.";
+  "פרויקטים של SYSTEMIZE: AthleteTrack, FinQuest, Guesto, SolQ, עוגן, Symbiosa ו-Crisis Instinct — מערכות ומוצרים דיגיטליים שנבנו סביב צורך וחוויה ברורים.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/projects",
