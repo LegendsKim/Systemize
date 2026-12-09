@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ProjectDetail } from "@/features/portfolio/components/ProjectDetail";
 import {
   getProject,
   projectSlugs,
   type ProjectSlug,
 } from "@/features/portfolio/portfolio-content";
+import { projectAnswers } from "@/features/portfolio/project-answers";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { projectStructuredData } from "@/lib/seo/project-structured-data";
 
 interface ProjectPageProps {
   readonly params: Promise<{ slug: ProjectSlug }>;
@@ -33,7 +36,7 @@ export async function generateMetadata({
 
   return pageMetadata({
     path: `/projects/${project.slug}`,
-    title: project.name,
+    title: `${project.name}: ${projectAnswers[project.slug].topic}`,
     description: project.description,
   });
 }
@@ -46,7 +49,15 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  return <ProjectDetail project={project} />;
+  return (
+    <>
+      <JsonLd
+        id="structured-data-project"
+        data={projectStructuredData(project)}
+      />
+      <ProjectDetail project={project} />
+    </>
+  );
 }
 
 export const dynamicParams = false;
