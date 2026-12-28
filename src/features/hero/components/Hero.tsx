@@ -104,7 +104,7 @@ export function Hero() {
         <div className="hero-copy">
           <p className="hero-eyebrow">
             <span className="hero-eyebrow-rule" aria-hidden="true" />
-            מערכות ניהול בענן, בהתאמה לעסק
+            מערכות ניהול ואוטומציות לעסקים קטנים
           </p>
 
           <h1 id="hero-heading" className="hero-heading">
@@ -130,7 +130,7 @@ export function Hero() {
 
           <p className="hero-lead">
             <span className="hero-lead-question">
-              מערכת אחת שמרכזת את העבודה, המידע והאנשים בדרך שמתאימה לעסק שלכם.
+              הלקוחות בוואטסאפ, המעקב באקסל והשאר בזיכרון? מרכזים הכול במקום אחד.
             </span>
             <span className="hero-lead-invitation">
               מהשיחה הראשונה ועד ההטמעה, אתם רואים בדיוק מה קורה ומה השלב הבא.
@@ -169,7 +169,7 @@ export function Hero() {
 
           <div className="hero-actions">
             <a href="#blueprint" className="hero-cta">
-              בואו נדבר על המערכת
+              לשיחת מיפוי ללא עלות
               <svg
                 className="hero-cta-arrow"
                 viewBox="0 0 16 16"

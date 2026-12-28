@@ -54,6 +54,12 @@
   text-wrap: balance;
 }
 
+.legal-updated {
+  margin-block-start: 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
 .legal-lead {
   max-inline-size: 52ch;
   margin-block-start: 1.5rem;

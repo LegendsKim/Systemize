@@ -3,6 +3,7 @@ import { DiagnosticOffer } from "@/features/diagnostic/components/DiagnosticOffe
 import { FaqList } from "@/features/faq/components/FaqList";
 import { Hero } from "@/features/hero/components/Hero";
 import { LeadSection } from "@/features/lead/components/LeadSection";
+import { OfferPaths } from "@/features/offers/components/OfferPaths";
 import { ProcessStory } from "@/features/process/components/ProcessStory";
 import { homeStructuredData } from "@/lib/seo/structured-data";
 
@@ -10,7 +11,7 @@ import { homeStructuredData } from "@/lib/seo/structured-data";
  * The marketing site is a single page. Each section owns its own `id`, which the header
  * navigation and the hero milestones link to.
  *
- * The page is deliberately focused: claim, the delivery process, the client workspace,
+ * The page is deliberately focused: claim, the two offers, the delivery process, the client workspace,
  * essential questions, then one conversion surface. Project case studies will live on
  * their own routes instead of competing with the home-page story.
  */
@@ -18,6 +19,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <OfferPaths />
       <ProcessStory />
       <DiagnosticOffer />
       <FaqList />

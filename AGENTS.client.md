@@ -56,6 +56,7 @@ Components use logical layout properties even while Hebrew is the sole locale.
 ### Public and indexable
 
 - `/`
+- `/service-contracts`
 - `/projects`
 - `/projects/athletetrack`
 - `/projects/finquest`

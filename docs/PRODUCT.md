@@ -516,6 +516,7 @@ document records.
 The existing public site remains in scope:
 
 - `/`
+- `/service-contracts`
 - `/projects`
 - `/projects/athletetrack`
 - `/projects/finquest`

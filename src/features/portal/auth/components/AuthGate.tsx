@@ -54,7 +54,11 @@ export function AuthGate({
         {aside ? <aside className="auth-gate-panel">{aside}</aside> : null}
       </section>
       <p className="auth-gate-footer">
-        <a href="/privacy">מדיניות פרטיות</a>
+        <a href="/privacy">פרטיות</a>
+        <span aria-hidden="true">·</span>
+        <a href="/terms">תנאי שימוש</a>
+        <span aria-hidden="true">·</span>
+        <a href="/accessibility">נגישות</a>
         <span aria-hidden="true">·</span>
         <a href={supportHref} target="_blank" rel="noopener noreferrer">
           נתקלת בבעיה בכניסה?

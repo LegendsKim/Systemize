@@ -133,9 +133,6 @@ export function LeadForm() {
 
       <div className="lead-form-grid">
         <div className="lead-command">
-          <span className="lead-command-label" aria-hidden="true">
-            01 SET_CONTACT_NAME()
-          </span>
           <Field
             id={fieldId("full_name")}
             label={leadForm.fields.full_name.label}
@@ -157,9 +154,6 @@ export function LeadForm() {
         </div>
 
         <div className="lead-command">
-          <span className="lead-command-label" aria-hidden="true">
-            02 SET_BUSINESS_CONTEXT()
-          </span>
           <Field
             id={fieldId("business_name")}
             label={leadForm.fields.business_name.label}
@@ -181,9 +175,6 @@ export function LeadForm() {
         </div>
 
         <div className="lead-command">
-          <span className="lead-command-label" aria-hidden="true">
-            03 SET_PHONE_NUM()
-          </span>
           <Field
             id={fieldId("phone")}
             label={leadForm.fields.phone.label}
@@ -209,9 +200,6 @@ export function LeadForm() {
         </div>
 
         <div className="lead-command">
-          <span className="lead-command-label" aria-hidden="true">
-            04 FETCH_CONTACT_EMAIL()
-          </span>
           <Field
             id={fieldId("email")}
             label={leadForm.fields.email.label}
@@ -236,9 +224,6 @@ export function LeadForm() {
       </div>
 
       <div className="lead-command lead-command--wide">
-        <span className="lead-command-label" aria-hidden="true">
-          05 DESCRIBE_PROCESS()
-        </span>
         <Field
           id={fieldId("message")}
           label={leadForm.fields.message.label}

@@ -22,7 +22,7 @@ import type { JsonLdNode } from "@/lib/seo/structured-data";
 
 const organizationId = () => absoluteUrl("/#organization");
 
-function faqPage(pageUrl: string, anchor: string, questions: readonly ProjectQuestion[]): JsonLdNode {
+export function faqPage(pageUrl: string, anchor: string, questions: readonly ProjectQuestion[]): JsonLdNode {
   return {
     "@type": "FAQPage",
     "@id": `${pageUrl}#${anchor}`,
@@ -36,7 +36,7 @@ function faqPage(pageUrl: string, anchor: string, questions: readonly ProjectQue
   };
 }
 
-function breadcrumbs(trail: readonly { name: string; url: string }[]): JsonLdNode {
+export function breadcrumbs(trail: readonly { name: string; url: string }[]): JsonLdNode {
   return {
     "@type": "BreadcrumbList",
     itemListElement: trail.map((step, index) => ({

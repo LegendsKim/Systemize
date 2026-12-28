@@ -1,4 +1,4 @@
-import { contact } from "@/lib/site-config";
+import { whatsappUrl } from "@/lib/site-config";
 
 /**
  * Floating WhatsApp launcher, pinned to the bottom inline-end corner.
@@ -21,14 +21,10 @@ import { contact } from "@/lib/site-config";
  * so "דברו איתי" has to lead here rather than being paraphrased away.
  */
 export function WhatsAppLauncher() {
-  const href = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(
-    contact.whatsappGreeting
-  )}`;
-
   return (
     <a
       className="whatsapp-launcher"
-      href={href}
+      href={whatsappUrl()}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="דברו איתי בווטסאפ, נפתח בלשונית חדשה"

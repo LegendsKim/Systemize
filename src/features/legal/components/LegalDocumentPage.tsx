@@ -41,6 +41,9 @@ export function LegalDocumentPage({ legalDocument }: LegalDocumentPageProps) {
           <p className="legal-eyebrow">{legalDocument.eyebrow}</p>
           <h1 className="legal-title">{legalDocument.title}</h1>
           <p className="legal-lead">{legalDocument.lead}</p>
+          <p className="legal-updated">
+            {legalHeadings.updated} {legalDocument.updated}
+          </p>
         </div>
       </header>
 

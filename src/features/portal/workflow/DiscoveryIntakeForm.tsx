@@ -489,6 +489,13 @@ export function DiscoveryIntakeForm({
         {autosaveLabel}
       </p>
 
+      <p className="intake-privacy-note">
+        מילוי השאלון הוא מרצון, והתשובות משמשות לאפיון הפרויקט. בלעדיהן לא נוכל
+        להכין הצעה מדויקת. נא לא לכתוב פרטים אישיים של לקוחות שלכם. מי מקבל את
+        המידע ואיך מעיינים בו או מתקנים אותו:{" "}
+        <a href="/privacy">מדיניות הפרטיות</a>.
+      </p>
+
       <footer className="intake-actions">
         <div>
           {step > 1 && (
