@@ -2709,6 +2709,18 @@
   font-size: 0.8rem;
 }
 
+.intake-privacy-note {
+  margin: 0.75rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.intake-privacy-note a {
+  color: var(--color-primary-focus);
+  text-underline-offset: 0.2em;
+}
+
 .intake-review {
   display: grid;
   gap: 0.6rem;
