@@ -118,6 +118,7 @@ test.describe('Accessibility', () => {
     '/privacy',
     '/terms',
     '/accessibility',
+    '/service-contracts',
     '/projects',
     '/projects/athletetrack',
     '/projects/finquest',

@@ -30,6 +30,14 @@ export const contact = {
   whatsappGreeting: "היי, הגעתי מהאתר של Systemize ואשמח לשמוע פרטים",
 } as const;
 
+/**
+ * A wa.me link with a pre-filled message. Each surface passes its own message, so the first
+ * line the owner receives says which page the conversation came from.
+ */
+export function whatsappUrl(message: string = contact.whatsappGreeting): string {
+  return `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(message)}`;
+}
+
 export const siteTagline = "מערכות ניהול בענן, בנויות סביב העסק";
 
 /**
@@ -41,7 +49,7 @@ export const siteTagline = "מערכות ניהול בענן, בנויות סב�
  * hero, where a person reads it.
  */
 export const siteDescription =
-  "האתר של Systemize לבניית מערכות ניהול בענן בהתאמה לעסק — מאפיון ועד פיתוח, הטמעה ושירות מתמשך — וכניסה מאובטחת ל־SYSTEMIZE PORTAL ללקוחות.";
+  "Systemize בונה מערכות ניהול ואוטומציות בהתאמה אישית לעסקים קטנים בישראל: לקוחות, תורים, חוזי שירות ומסמכים במקום אחד, במקום בוואטסאפ ובאקסל. שיחת מיפוי ראשונה ללא עלות.";
 
 /** The public header stays focused on the two destinations visitors return to. */
 export const primaryNavigation = [
@@ -52,6 +60,7 @@ export const primaryNavigation = [
 /** Broader site navigation remains available in the footer. */
 export const navigation = [
   { href: "/#process", label: "איך זה עובד" },
+  { href: "/service-contracts", label: "ניהול חוזי שירות" },
   { href: "/projects", label: "פרויקטים" },
   { href: "/portal", label: "אזור אישי" },
   { href: "/#faq", label: "שאלות" },
@@ -67,6 +76,7 @@ export const legalRoutes = [
 /** Every indexable route, used by the sitemap. */
 export const indexableRoutes = [
   "/",
+  "/service-contracts",
   "/projects",
   "/projects/athletetrack",
   "/projects/finquest",

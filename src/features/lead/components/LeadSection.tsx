@@ -1,3 +1,4 @@
+import { whatsappUrl } from "@/lib/site-config";
 import { leadSection } from "../lead-content";
 import { LeadForm } from "./LeadForm";
 
@@ -24,6 +25,15 @@ export function LeadSection() {
               <li key={assurance}>{assurance}</li>
             ))}
           </ul>
+          <a
+            className="lead-whatsapp"
+            href={whatsappUrl(leadSection.whatsapp.message)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {leadSection.whatsapp.label}
+            <span className="sr-only"> (נפתח בלשונית חדשה)</span>
+          </a>
         </header>
 
         <div className="lead-form-panel">
