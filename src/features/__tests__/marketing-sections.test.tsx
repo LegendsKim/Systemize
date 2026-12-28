@@ -5,11 +5,14 @@ import { WorkflowComparison } from "../comparison/components/WorkflowComparison"
 import { OffTheShelfComparison } from "../comparison/components/OffTheShelfComparison";
 import { ServicesAccordion } from "../services/components/ServicesAccordion";
 import { PortfolioGrid } from "../portfolio/components/PortfolioGrid";
+import { ProjectDetail } from "../portfolio/components/ProjectDetail";
 import { FaqList } from "../faq/components/FaqList";
 import {
+  getProject,
   portfolioProjects,
   projectCategories,
 } from "../portfolio/portfolio-content";
+import { projectAnswers } from "../portfolio/project-answers";
 import { offTheShelfComparisonRows } from "../comparison/comparison-content";
 import { serviceEntries } from "../services/services-content";
 import { faqEntries } from "../faq/faq-content";
@@ -141,6 +144,42 @@ describe("portfolio grid", () => {
         projectCategories.some((category) => category.id === project.category)
       ).toBe(true);
     }
+  });
+});
+
+describe("project detail", () => {
+  it("renders FinQuest's question headings and FAQ disclosures at their anchors", () => {
+    const project = getProject("finquest");
+    if (project === undefined) throw new Error("No portfolio project for FinQuest");
+
+    const { container } = render(<ProjectDetail project={project} />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "מה הוביל לפיתוח של FinQuest?" })
+    ).toBeVisible();
+    for (const name of [
+      "איזו בעיה עמדה מאחורי FinQuest?",
+      "מה אפשר לעשות עם FinQuest?",
+      "אילו עקרונות הנחו את התכנון?",
+      "שאלות נפוצות על FinQuest",
+    ]) {
+      expect(screen.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+
+    const entries = Array.from(container.querySelectorAll("#project-faq details"));
+    expect(
+      entries.map((entry) => ({
+        id: entry.id,
+        question: entry.querySelector("summary")?.textContent,
+        answer: entry.querySelector("p")?.textContent,
+      }))
+    ).toEqual(
+      projectAnswers.finquest.questions.map(({ id, question, answer }) => ({
+        id: `project-faq-${id}`,
+        question,
+        answer,
+      }))
+    );
   });
 });
 

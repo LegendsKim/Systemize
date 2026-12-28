@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { contact } from "@/lib/site-config";
 import type { PortfolioProject } from "../portfolio-content";
+import { projectAnswers } from "../project-answers";
+import { ProjectQuestions } from "./ProjectQuestions";
 
 interface ProjectDetailProps {
   readonly project: PortfolioProject;
@@ -66,8 +68,10 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
         </header>
 
         <aside className="project-origin" aria-labelledby="project-origin-heading">
-          <p className="project-origin-label">מאיפה זה התחיל</p>
-          <h2 id="project-origin-heading">{project.origin}</h2>
+          <h2 id="project-origin-heading" className="project-origin-label">
+            מה הוביל לפיתוח של {project.name}?
+          </h2>
+          <p className="project-origin-text">{project.origin}</p>
         </aside>
 
         {project.gallery?.length ? (
@@ -99,7 +103,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
             <p className="project-section-number" aria-hidden="true">
               01
             </p>
-            <h2 id="project-pain-heading">הכאב</h2>
+            <h2 id="project-pain-heading">איזו בעיה עמדה מאחורי {project.name}?</h2>
             <p>{project.pain}</p>
           </section>
 
@@ -110,7 +114,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
             <p className="project-section-number" aria-hidden="true">
               02
             </p>
-            <h2 id="project-solution-heading">מה המערכת עושה</h2>
+            <h2 id="project-solution-heading">מה אפשר לעשות עם {project.name}?</h2>
             <p>{project.solution}</p>
             <ul>
               {project.capabilities.map((capability) => (
@@ -126,7 +130,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
             <p className="project-section-number" aria-hidden="true">
               03
             </p>
-            <h2 id="project-planning-heading">עקרונות התכנון</h2>
+            <h2 id="project-planning-heading">אילו עקרונות הנחו את התכנון?</h2>
             <ul>
               {project.planning.map((principle) => (
                 <li key={principle}>{principle}</li>
@@ -134,6 +138,12 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
             </ul>
           </section>
         </div>
+
+        <ProjectQuestions
+          id="project-faq"
+          heading={`שאלות נפוצות על ${project.name}`}
+          questions={projectAnswers[project.slug].questions}
+        />
 
         <section className="project-contact" aria-labelledby="project-contact-heading">
           <div>

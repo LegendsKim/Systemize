@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PortfolioGrid } from "@/features/portfolio/components/PortfolioGrid";
+import { ProjectQuestions } from "@/features/portfolio/components/ProjectQuestions";
+import { projectsIndexQuestions } from "@/features/portfolio/project-answers";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { projectsIndexStructuredData } from "@/lib/seo/project-structured-data";
 
 const description =
-  "פרויקטים של SYSTEMIZE: AthleteTrack, FinQuest, Guesto, SolQ, עוגן, Symbiosa ו-Crisis Instinct — מערכות ומוצרים דיגיטליים שנבנו סביב צורך וחוויה ברורים.";
+  "שבעה פרויקטים אמיתיים של SYSTEMIZE: SolQ לניהול תורים ב-WhatsApp, AthleteTrack לספורטאים ומאמנים, FinQuest לחינוך פיננסי, Guesto לאירועים, עוגן לכסף של הבית, Symbiosa כעוזר אישי ו-Crisis Instinct, משחק הישרדות.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/projects",
-  title: "פרויקטים",
+  title: "פרויקטים: מערכות, אוטומציות ומוצרים שבנינו",
   description,
 });
 
 export default function ProjectsPage() {
   return (
     <section className="projects-page" aria-labelledby="projects-heading">
+      <JsonLd id="structured-data-projects" data={projectsIndexStructuredData()} />
       <div className="projects-inner">
         <header className="projects-intro">
           <p className="portfolio-eyebrow" lang="en" dir="ltr">
@@ -24,12 +29,20 @@ export default function ProjectsPage() {
             הפרויקטים <span className="projects-title-accent">שלנו</span>
           </h1>
           <p className="projects-lead">
-            פתרונות אמיתיים לעסקים ולבית: מאוטומציה ועד ניהול פיננסי, תקשורת עם
-            לקוחות ועוד. לחצו על פרויקט כדי לראות מה הוא עושה.
+            SYSTEMIZE בונה מערכות ניהול, אוטומציות ומוצרים דיגיטליים לעסקים
+            ולבית. כאן מוצגים שבעה פרויקטים אמיתיים, מניהול תורים ב‑WhatsApp ועד
+            ניהול הכסף המשפחתי. לחצו על פרויקט כדי לראות איזו בעיה הוא פותר ומה
+            הוא יודע לעשות.
           </p>
         </header>
 
         <PortfolioGrid />
+
+        <ProjectQuestions
+          id="projects-faq"
+          heading="שאלות נפוצות על הפרויקטים"
+          questions={projectsIndexQuestions}
+        />
 
         <section className="projects-cta" aria-labelledby="projects-cta-heading">
           <p className="projects-cta-eyebrow">לא רק להסתכל</p>
